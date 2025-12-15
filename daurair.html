@@ -1,0 +1,3685 @@
+<!doctype html>
+<html lang="id" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daur Air Interaktif untuk Siswa SD</title>
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @keyframes wave {
+
+            0%,
+            100% {
+                transform: translateX(0px);
+            }
+
+            50% {
+                transform: translateX(10px);
+            }
+        }
+
+        @keyframes bounce-gentle {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .wave-animation {
+            animation: wave 2s ease-in-out infinite;
+        }
+
+        .bounce-animation {
+            animation: bounce-gentle 2s ease-in-out infinite;
+        }
+
+        .cycle-card {
+            transition: all 0.3s ease;
+        }
+
+        .cycle-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .quiz-option {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .quiz-option:hover {
+            transform: translateX(10px);
+        }
+
+        .correct-answer {
+            background-color: #86efac !important;
+            border-color: #22c55e !important;
+        }
+
+        .wrong-answer {
+            background-color: #fca5a5 !important;
+            border-color: #ef4444 !important;
+        }
+    </style>
+    <style>
+        @view-transition {
+            navigation: auto;
+        }
+    </style>
+    <style>
+        /* Hide textual labels on the interactive map (icons-only view)
+           Keep descriptions available via popups when hotspot is clicked */
+        .hotspot .hotspot-label {
+            display: none !important;
+        }
+
+        /* Tighten emoji/icon spacing and control sizes for map and cards */
+        .hotspot .hotspot-icon,
+        #sun-icon,
+        #rain-cloud,
+        .cycle-card .text-6xl,
+        .scenario-card .text-6xl,
+        .float-animation,
+        .wave-animation,
+        .bounce-animation {
+            line-height: 1 !important;
+            display: inline-block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            vertical-align: middle !important;
+        }
+
+        /* Specific sizing overrides (can be tuned) */
+        .hotspot .hotspot-icon {
+            font-size: 2.25rem;
+            /* ~36px */
+        }
+
+        .hotspot .hotspot-icon.text-7xl {
+            font-size: 3rem !important;
+        }
+
+        .hotspot .hotspot-icon.text-6xl {
+            font-size: 2.25rem !important;
+        }
+
+        .hotspot .hotspot-icon.text-5xl {
+            font-size: 1.75rem !important;
+        }
+
+        #sun-icon {
+            font-size: 2.5rem !important;
+        }
+
+        #rain-cloud {
+            font-size: 2.5rem !important;
+        }
+    </style>
+    <style>
+        /* New visual theme: subtle layered gradient blobs + font */
+        :root {
+            --accent-1: #6c8ef5;
+            --accent-2: #8b6cf6;
+            --accent-3: #4fd1c5;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+        }
+
+        /* App background composed of radial blobs and a subtle pattern */
+        #app {
+            position: relative;
+            background: radial-gradient(1200px 600px at 10% 20%, rgba(107, 103, 255, 0.16), transparent 10%),
+                radial-gradient(800px 400px at 85% 80%, rgba(79, 209, 197, 0.12), transparent 8%),
+                linear-gradient(135deg, #6b8ef6 0%, #7a5ef0 35%, #60d1b8 100%);
+            overflow: auto;
+        }
+
+        /* soft animated blobs */
+        #app::before,
+        #app::after {
+            content: '';
+            position: absolute;
+            filter: blur(40px) saturate(120%);
+            opacity: 0.55;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #app::before {
+            width: 420px;
+            height: 420px;
+            left: -80px;
+            top: 40px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.12), transparent 40%), var(--accent-1);
+            transform: rotate(10deg);
+        }
+
+        #app::after {
+            width: 520px;
+            height: 520px;
+            right: -120px;
+            bottom: -40px;
+            background: radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.08), transparent 35%), var(--accent-2);
+            transform: rotate(-8deg);
+        }
+
+        /* Glass effect for main card sections that previously used bg-white
+           This keeps semantics but improves visuals */
+        .bg-white.rounded-3xl {
+            background: var(--glass-bg) !important;
+            border: 1px solid rgba(255, 255, 255, 0.5) !important;
+            box-shadow: 0 10px 30px rgba(11, 22, 60, 0.12) !important;
+            backdrop-filter: blur(6px) saturate(120%);
+        }
+
+        /* Make inner white cards a touch lighter */
+        .bg-white.rounded-2xl {
+            background: rgba(255, 255, 255, 0.92) !important;
+            border: 1px solid rgba(0, 0, 0, 0.04) !important;
+            box-shadow: 0 8px 24px rgba(11, 22, 60, 0.08) !important;
+        }
+
+        /* Popup should sit above the decorative blobs */
+        #popup-overlay>div {
+            z-index: 60;
+        }
+
+        /* Legend polish */
+        .absolute.bottom-36.right-6 {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.78));
+            border-radius: 16px;
+        }
+
+        /* Slight glow for hotspots */
+        .hotspot {
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .hotspot:focus,
+        .hotspot:hover,
+        .hotspot.is-hovered {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Ensure main content stacks above background blobs */
+        main {
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+    <style>
+        /* Decorative SVGs layer to enrich background */
+        .decorations {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .decorations svg {
+            position: absolute;
+            opacity: 0.14;
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.06));
+        }
+
+        .decorations .big-cloud {
+            left: -6%;
+            top: 6%;
+            width: 420px;
+            height: auto;
+            opacity: 0.18;
+            transform: translateZ(0);
+        }
+
+        .decorations .trees {
+            right: -4%;
+            bottom: 6%;
+            width: 520px;
+            height: auto;
+            opacity: 0.12;
+        }
+
+        .decorations .waves {
+            left: 0;
+            bottom: -10px;
+            width: 100%;
+            height: 140px;
+            opacity: 0.08;
+        }
+
+        /* Slow subtle movement for life */
+        @keyframes float-slow {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .decorations .big-cloud {
+            animation: float-slow 18s ease-in-out infinite;
+        }
+
+        .decorations .trees {
+            animation: float-slow 26s ease-in-out infinite;
+        }
+    </style>
+    <style>
+        /* Prevent horizontal scroll and ensure app fits viewport */
+        html,
+        body {
+            overflow-x: hidden;
+        }
+
+        #app {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Fixed, low-opacity scroll background that changes on scroll */
+        .scroll-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-position: center;
+            background-size: cover;
+            opacity: 0.12;
+            transition: opacity 0.6s ease, background-image 0.6s ease;
+            will-change: background-image, opacity;
+        }
+
+        /* Ensure main content stacks above scroll background */
+        main {
+            position: relative;
+            z-index: 12;
+        }
+    </style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+    <style>
+        /* Responsive adjustments for mobile and desktop */
+        @media (max-width: 768px) {
+
+            /* Hide heavy decorations on small screens */
+            .decorations {
+                display: none !important;
+            }
+
+            .scroll-bg {
+                opacity: 0.06 !important;
+            }
+
+            /* Scale down hotspots and icons for mobile */
+            .hotspot .hotspot-icon {
+                font-size: 1.6rem !important;
+            }
+
+            .hotspot .hotspot-icon.text-7xl {
+                font-size: 2.0rem !important;
+            }
+
+            .hotspot .hotspot-icon.text-6xl {
+                font-size: 1.6rem !important;
+            }
+
+            /* Reduce paddings and card sizes to fit narrow screens */
+            .bg-white.rounded-3xl {
+                padding: 1.25rem !important;
+                border-radius: 1rem !important;
+            }
+
+            .bg-white.rounded-2xl {
+                padding: 0.75rem !important;
+            }
+
+            .cycle-card {
+                padding: 1rem !important;
+            }
+
+            /* Learning style scroll area - make cards more touch friendly */
+            .learning-style-option {
+                width: min(86vw, 18rem) !important;
+            }
+
+            /* Headings scale */
+            h1#main-title {
+                font-size: 2rem !important;
+            }
+
+            h2 {
+                font-size: 1.25rem !important;
+            }
+
+            /* Reduce large fixed sizes that could cause overflow */
+            #app::before,
+            #app::after {
+                display: none;
+            }
+
+            /* Evaporation simulator controls - stack on mobile */
+            .evap-controls {
+                flex-direction: column !important;
+                gap: 0.5rem !important;
+            }
+
+            .evap-controls button {
+                width: 100% !important;
+            }
+
+            /* Make experiment action buttons full width on mobile */
+            #collect-vapor-btn,
+            #fill-cloud-btn,
+            #shuffle-cards-btn,
+            #check-order-btn {
+                display: block !important;
+                width: 100% !important;
+                margin-bottom: 0.6rem !important;
+            }
+        }
+        /* Stronger protections against horizontal overflow */
+        html, body { width: 100%; overflow-x: hidden; touch-action: pan-y; }
+        /* Ensure top-level app does not exceed viewport width */
+        #app, main, header, section { max-width: 100vw; overflow-x: hidden; }
+        /* Prevent pseudo-elements or large decorations exceeding viewport */
+        #app::before, #app::after, .decorations svg { max-width: 100vw; }
+        /* Make sure images and svgs are constrained */
+        img, svg { max-width: 100%; height: auto; }
+
+        @media (min-width: 769px) and (max-width: 1200px) {
+
+            /* Tablet adjustments */
+            .hotspot .hotspot-icon.text-7xl {
+                font-size: 3rem !important;
+            }
+
+            .hotspot .hotspot-icon.text-6xl {
+                font-size: 2.25rem !important;
+            }
+
+            .learning-style-option {
+                width: 20rem !important;
+            }
+
+            main {
+                padding-left: 1.25rem;
+                padding-right: 1.25rem;
+            }
+        }
+
+        @media (min-width: 1201px) {
+
+            /* Desktop enhancements */
+            .hotspot .hotspot-icon.text-7xl {
+                font-size: 3.5rem !important;
+            }
+
+            .hotspot .hotspot-icon.text-6xl {
+                font-size: 2.75rem !important;
+            }
+
+            .decorations {
+                opacity: 0.18;
+            }
+
+            .scroll-bg {
+                opacity: 0.12;
+            }
+
+            main {
+                max-width: 1100px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+
+<body class="h-full">
+    <div id="app" class="w-full h-full overflow-auto"><!-- Welcome Modal -->
+        <!-- Decorative background SVGs (non-interactive) -->
+        <div class="decorations" aria-hidden="true">
+            <!-- Big soft cloud -->
+            <svg class="big-cloud" viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg"
+                preserveAspectRatio="xMinYMin meet">
+                <defs>
+                    <linearGradient id="g1" x1="0" x2="1">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.65" />
+                    </linearGradient>
+                </defs>
+                <g fill="url(#g1)">
+                    <ellipse cx="140" cy="90" rx="110" ry="60" />
+                    <ellipse cx="280" cy="70" rx="160" ry="70" />
+                    <ellipse cx="460" cy="90" rx="120" ry="60" />
+                </g>
+            </svg>
+
+            <!-- Tree silhouette cluster -->
+            <svg class="trees" viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg"
+                preserveAspectRatio="xMinYMin meet">
+                <g fill="#0b3b2e">
+                    <rect x="40" y="120" width="520" height="60" rx="8" fill="#0b3b2e" opacity="0.06" />
+                    <g transform="translate(30,30) scale(0.9)" opacity="0.12">
+                        <path d="M80 110 L110 50 L140 110 Z" fill="#083" />
+                        <path d="M140 110 L170 40 L200 110 Z" fill="#0a4" />
+                        <path d="M200 110 L230 55 L260 110 Z" fill="#095" />
+                        <rect x="145" y="110" width="18" height="40" fill="#3a2b1f" />
+                    </g>
+                </g>
+            </svg>
+
+            <!-- Gentle waves at bottom -->
+            <svg class="waves" viewBox="0 0 1200 160" xmlns="http://www.w3.org/2000/svg"
+                preserveAspectRatio="xMidYMid slice">
+                <defs>
+                    <linearGradient id="w1" x1="0" x2="1">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.06" />
+                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02" />
+                    </linearGradient>
+                </defs>
+                <g fill="url(#w1)">
+                    <path
+                        d="M0 60 C150 10 300 110 450 60 C600 10 750 110 900 60 C1050 10 1200 110 1350 60 L1350 160 L0 160 Z" />
+                </g>
+            </svg>
+        </div>
+        <!-- Dynamic scroll background (changes as user scrolls) -->
+        <div id="scroll-bg" class="scroll-bg" aria-hidden="true"></div>
+        <div id="welcome-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+            style="margin: 0; overflow-y: auto;">
+            <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full my-8 p-8">
+                <div class="text-center mb-6">
+                    <div class="text-7xl mb-4 float-animation">
+                        💧
+                    </div>
+                    <h2 class="text-4xl font-bold mb-2" style="color: #667eea;">Selamat Datang!</h2>
+                    <p class="text-gray-600">Mari kita mulai petualangan belajar daur air!</p>
+                </div>
+                <form id="welcome-form" class="space-y-6">
+                    <div><label for="user-name-input" class="block text-sm font-bold text-gray-700 mb-2">Nama
+                            Lengkap</label> <input type="text" id="user-name-input" placeholder="Masukkan nama kamu..."
+                            class="w-full px-4 py-3 border-2 border-purple-300 rounded-xl focus:outline-none focus:border-purple-500 text-lg"
+                            required maxlength="50">
+                    </div>
+                    <!-- Pilihan tingkat pembelajaran dihapus (menggunakan default 'intermediate') -->
+                    <div><label class="block text-sm font-bold text-gray-700 mb-3">Gaya Belajar Favoritmu:</label>
+                        <div class="flex gap-3 overflow-x-auto pb-3" style="scroll-snap-type: x mandatory;">
+                            <div class="learning-style-option border-2 border-yellow-300 bg-yellow-50 rounded-xl p-4 cursor-pointer hover:border-yellow-500 hover:shadow-lg transition-all flex-shrink-0 w-64"
+                                data-style="visual" style="scroll-snap-align: start;">
+                                <div class="flex flex-col items-center text-center gap-3">
+                                    <div class="text-4xl">
+                                        👁️
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-yellow-700 text-lg mb-1">Visual</p>
+                                        <p class="text-sm text-gray-600">Belajar dengan gambar, diagram, dan video</p>
+                                    </div>
+                                    <div class="style-check hidden text-3xl text-yellow-600">
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="learning-style-option border-2 border-pink-300 bg-pink-50 rounded-xl p-4 cursor-pointer hover:border-pink-500 hover:shadow-lg transition-all flex-shrink-0 w-64"
+                                data-style="auditory" style="scroll-snap-align: start;">
+                                <div class="flex flex-col items-center text-center gap-3">
+                                    <div class="text-4xl">
+                                        👂
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-pink-700 text-lg mb-1">Auditori</p>
+                                        <p class="text-sm text-gray-600">Belajar dengan mendengar penjelasan dan cerita
+                                        </p>
+                                    </div>
+                                    <div class="style-check hidden text-3xl text-pink-600">
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="learning-style-option border-2 border-teal-300 bg-teal-50 rounded-xl p-4 cursor-pointer hover:border-teal-500 hover:shadow-lg transition-all flex-shrink-0 w-64"
+                                data-style="kinesthetic" style="scroll-snap-align: start;">
+                                <div class="flex flex-col items-center text-center gap-3">
+                                    <div class="text-4xl">
+                                        ✋
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-teal-700 text-lg mb-1">Kinestetik</p>
+                                        <p class="text-sm text-gray-600">Belajar dengan praktek dan eksperimen langsung
+                                        </p>
+                                    </div>
+                                    <div class="style-check hidden text-3xl text-teal-600">
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="learning-style-option border-2 border-orange-300 bg-orange-50 rounded-xl p-4 cursor-pointer hover:border-orange-500 hover:shadow-lg transition-all flex-shrink-0 w-64"
+                                data-style="reading" style="scroll-snap-align: start;">
+                                <div class="flex flex-col items-center text-center gap-3">
+                                    <div class="text-4xl">
+                                        📚
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-orange-700 text-lg mb-1">Membaca</p>
+                                        <p class="text-sm text-gray-600">Belajar dengan membaca teks dan artikel</p>
+                                    </div>
+                                    <div class="style-check hidden text-3xl text-orange-600">
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div><button type="submit" id="start-learning-btn"
+                        class="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white px-4 py-2 rounded-full font-bold text-sm hover:from-blue-600 hover:to-purple-600 transition-all transform hover:scale-105 opacity-50 cursor-not-allowed"
+                        disabled> Mulai Petualangan! 🚀 </button>
+                    <p class="text-center text-xs text-gray-500" id="selection-hint">Pilih gaya belajar untuk
+                        melanjutkan</p>
+                </form>
+            </div>
+        </div><!-- Header -->
+        <header class="text-center py-8 px-4">
+            <div class="float-animation inline-block text-6xl mb-4">
+                💧
+            </div>
+            <h1 id="main-title" class="text-5xl font-bold text-white mb-3"
+                style="text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">Petualangan Daur Air</h1>
+            <p id="subtitle" class="text-xl text-white mb-2" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.3);">Ayo
+                Belajar Tentang Perjalanan Air!</p>
+            <p id="user-greeting" class="text-2xl text-white font-bold mt-2"
+                style="text-shadow: 1px 1px 2px rgba(0,0,0,0.3); display: none;">👋 Halo, <span
+                    id="user-name-display"></span>!</p><!-- Gamification Panel -->
+            <div class="mt-6 max-w-4xl mx-auto">
+                <div
+                    class="bg-white bg-opacity-20 backdrop-blur-md rounded-3xl p-6 border-2 border-white border-opacity-30">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6"><!-- Points Display -->
+                        <div
+                            class="bg-gradient-to-r from-yellow-400 to-orange-400 rounded-2xl p-6 shadow-lg transform hover:scale-105 transition-all">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-semibold mb-1">Total Poin</p>
+                                    <p id="points-display" class="text-5xl font-bold text-white">0</p>
+                                </div>
+                                <div class="text-6xl">
+                                    ⭐
+                                </div>
+                            </div>
+                        </div><!-- Level Display -->
+                        <div
+                            class="bg-gradient-to-r from-purple-400 to-pink-400 rounded-2xl p-6 shadow-lg transform hover:scale-105 transition-all">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-white text-sm font-semibold mb-1">Level</p>
+                                    <p id="level-display" class="text-5xl font-bold text-white">1</p>
+                                    <p class="text-white text-xs mt-1" id="level-title">Pemula</p>
+                                </div>
+                                <div class="text-6xl">
+                                    🏆
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Achievements Button -->
+                    <div class="text-center mt-4"><button id="show-achievements-btn"
+                            class="bg-white text-purple-600 px-6 py-3 rounded-full font-bold hover:bg-purple-50 transition-all transform hover:scale-105 shadow-lg">
+                            🏅 Lihat Lencana (0/8) </button>
+                    </div>
+                </div>
+            </div>
+        </header><!-- Achievements Modal -->
+        <div id="achievements-modal"
+            class="fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 hidden" style="margin: 0;">
+            <div class="bg-white rounded-3xl shadow-2xl max-w-3xl mx-4 max-h-[90vh] overflow-y-auto">
+                <div class="p-8">
+                    <div class="text-center mb-6">
+                        <div class="text-6xl mb-3">
+                            🏅
+                        </div>
+                        <h2 class="text-4xl font-bold mb-2" style="color: #667eea;">Koleksi Lencana</h2>
+                        <p class="text-gray-600">Kumpulkan semua lencana dengan menyelesaikan aktivitas!</p>
+                    </div>
+                    <div class="flex gap-4 overflow-x-auto pb-3" style="scroll-snap-type: x mandatory;"
+                        id="achievements-grid"><!-- Achievements will be rendered here -->
+                    </div>
+                </div>
+                <div class="text-center pb-6"><button id="close-achievements-btn"
+                        class="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-3 rounded-full font-bold hover:from-blue-600 hover:to-purple-600 transition-all transform hover:scale-105">
+                        Tutup ✕ </button>
+                </div>
+            </div>
+        </div><!-- Points Notification -->
+        <div id="points-notification"
+            class="fixed top-24 right-8 bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-6 py-4 rounded-2xl shadow-2xl transform translate-x-[400px] transition-all duration-500 z-50"
+            style="margin: 0;">
+            <div class="flex items-center gap-3">
+                <div class="text-3xl">
+                    ⭐
+                </div>
+                <div>
+                    <p class="font-bold text-lg" id="notification-text">+50 Poin!</p>
+                    <p class="text-sm opacity-90" id="notification-reason">Lencana baru!</p>
+                </div>
+            </div>
+        </div><!-- Main Content -->
+        <main class="max-w-6xl mx-auto px-4 pb-12"><!-- Intro Section -->
+            <section class="bg-white rounded-3xl shadow-2xl p-8 mb-8">
+                <div class="flex items-center justify-center mb-6"><span class="text-5xl mr-4">💧</span>
+                    <h2 class="text-3xl font-bold" style="color: #667eea;">Apa Itu Daur Air?</h2><span
+                        class="text-5xl ml-4">💦</span>
+                </div>
+                <p id="intro-text" class="text-lg text-gray-700 leading-relaxed text-center">Daur air adalah perjalanan
+                    air yang tidak pernah berhenti di Bumi! Air bergerak dari laut, naik ke langit, turun sebagai hujan,
+                    dan kembali lagi ke laut. Yuk, kita pelajari bersama!</p>
+            </section><!-- Tahapan Daur Air -->
+            <section class="mb-8">
+                <h2 class="text-4xl font-bold text-white text-center mb-8"
+                    style="text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">🔄 Tahapan Daur Air</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"><!-- Evaporasi -->
+                    <div class="cycle-card bg-white rounded-2xl p-6 shadow-lg" style="border-top: 6px solid #fbbf24;">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4 wave-animation">
+                                ☀️
+                            </div>
+                            <h3 class="text-2xl font-bold mb-3" style="color: #fbbf24;">1. Penguapan</h3>
+                            <p class="text-gray-700 mb-4">(Evaporasi)</p>
+                            <p class="text-gray-600">Matahari menghangatkan air di laut, sungai, dan danau. Air berubah
+                                menjadi uap dan naik ke langit! 🌊☁️</p>
+                        </div>
+                    </div><!-- Kondensasi -->
+                    <div class="cycle-card bg-white rounded-2xl p-6 shadow-lg" style="border-top: 6px solid #60a5fa;">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4 float-animation">
+                                ☁️
+                            </div>
+                            <h3 class="text-2xl font-bold mb-3" style="color: #60a5fa;">2. Pengembunan</h3>
+                            <p class="text-gray-700 mb-4">(Kondensasi)</p>
+                            <p class="text-gray-600">Uap air di langit menjadi dingin dan berubah jadi tetesan air
+                                kecil. Tetesan ini membentuk awan! ☁️☁️☁️</p>
+                        </div>
+                    </div><!-- Presipitasi -->
+                    <div class="cycle-card bg-white rounded-2xl p-6 shadow-lg" style="border-top: 6px solid #8b5cf6;">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4 bounce-animation">
+                                🌧️
+                            </div>
+                            <h3 class="text-2xl font-bold mb-3" style="color: #8b5cf6;">3. Hujan</h3>
+                            <p class="text-gray-700 mb-4">(Presipitasi)</p>
+                            <p class="text-gray-600">Awan menjadi berat! Tetesan air jatuh sebagai hujan, salju, atau
+                                es. Turun ke tanah! 🌧️❄️</p>
+                        </div>
+                    </div><!-- Koleksi -->
+                    <div class="cycle-card bg-white rounded-2xl p-6 shadow-lg" style="border-top: 6px solid #10b981;">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4 wave-animation">
+                                🌊
+                            </div>
+                            <h3 class="text-2xl font-bold mb-3" style="color: #10b981;">4. Pengumpulan</h3>
+                            <p class="text-gray-700 mb-4">(Koleksi)</p>
+                            <p class="text-gray-600">Air hujan mengalir ke sungai, danau, dan laut. Sebagian meresap ke
+                                dalam tanah. Proses dimulai lagi! 🌊</p>
+                        </div>
+                    </div>
+                </div>
+            </section><!-- Interactive Map -->
+            <section class="bg-white rounded-3xl shadow-2xl p-8 mb-8">
+                <h2 class="text-3xl font-bold text-center mb-4" style="color: #667eea;">🗺️ Peta Interaktif Daur Air
+                </h2>
+                <p class="text-center text-gray-600 mb-6">Klik pada setiap bagian untuk melihat penjelasan lengkapnya!
+                    👆</p>
+
+                <!-- Map Container with improved layout -->
+                <div class="bg-gradient-to-b from-sky-300 via-sky-200 to-emerald-200 rounded-3xl p-6 md:p-12 relative overflow-hidden border-4 border-blue-300 shadow-inner"
+                    style="min-height: 600px;">
+
+                    <!-- Sky Layer Background -->
+                    <div class="absolute inset-0 pointer-events-none opacity-20">
+                        <div class="absolute top-10 left-20 text-6xl opacity-30">☁️</div>
+                        <div class="absolute top-16 right-24 text-5xl opacity-25">☁️</div>
+                        <div class="absolute top-32 left-1/3 text-4xl opacity-20">☁️</div>
+                    </div>
+
+                    <!-- Sun - Top Right with glow effect -->
+                    <div class="absolute top-6 right-6 animate-pulse" style="z-index: 8;">
+                        <div class="absolute inset-0 bg-yellow-300 rounded-full blur-2xl opacity-40"
+                            style="transform: scale(1.5);"></div>
+                        <button class="hotspot relative" data-hotspot="sun" aria-label="Matahari" style="z-index:10;">
+                            <span class="hotspot-icon text-7xl">☀️</span>
+                            <span class="hotspot-label">Matahari — Penguapan</span>
+                        </button>
+                    </div>
+
+                    <!-- Clouds Layer - Better positioned -->
+                    <div class="absolute top-16 left-1/4 transform -translate-x-1/2" style="z-index:10;">
+                        <button class="hotspot" data-hotspot="cloud" aria-label="Awan">
+                            <span class="hotspot-icon text-6xl">☁️</span>
+                            <span class="hotspot-label">Awan — Kondensasi</span>
+                        </button>
+                    </div>
+
+                    <div class="absolute top-20 right-1/4 transform translate-x-1/2" style="z-index:10;">
+                        <button class="hotspot" data-hotspot="cloud" aria-label="Awan">
+                            <span class="hotspot-icon text-5xl">☁️</span>
+                            <span class="hotspot-label">Awan</span>
+                        </button>
+                    </div>
+
+                    <!-- Rain drops - Better spacing -->
+                    <div class="absolute top-40 left-1/3" style="z-index:10;">
+                        <button class="hotspot" data-hotspot="rain" aria-label="Hujan">
+                            <span class="hotspot-icon text-5xl">💧</span>
+                            <span class="hotspot-label">Hujan — Presipitasi</span>
+                        </button>
+                    </div>
+
+                    <div class="absolute top-48 left-1/2 transform -translate-x-1/2" style="z-index:10;">
+                        <button class="hotspot" data-hotspot="rain" aria-label="Tetesan air">
+                            <span class="hotspot-icon text-4xl">💧</span>
+                            <span class="hotspot-label">Tetesan Air</span>
+                        </button>
+                    </div>
+
+                    <div class="absolute top-44 right-1/3" style="z-index:10;">
+                        <button class="hotspot" data-hotspot="rain" aria-label="Tetesan air">
+                            <span class="hotspot-icon text-4xl">💧</span>
+                            <span class="hotspot-label">Tetesan Air</span>
+                        </button>
+                    </div>
+
+                    <!-- Ground/Land Layer - Better organized -->
+                    <div class="absolute bottom-24 left-12" style="z-index:10;">
+                        <button class="hotspot" data-hotspot="ground" aria-label="Gunung">
+                            <span class="hotspot-icon text-7xl">🏔️</span>
+                            <span class="hotspot-label">Tanah &amp; Gunung — Infiltrasi</span>
+                        </button>
+                    </div>
+
+                    <div class="absolute bottom-24 left-1/4" style="z-index:10;">
+                        <button class="hotspot" data-hotspot="ground" aria-label="Pohon">
+                            <span class="hotspot-icon text-6xl">🌲</span>
+                            <span class="hotspot-label">Pohon</span>
+                        </button>
+                    </div>
+
+                    <div class="absolute bottom-24 right-1/4" style="z-index:10;">
+                        <button class="hotspot" data-hotspot="ground" aria-label="Hutan">
+                            <span class="hotspot-icon text-6xl">🌳</span>
+                            <span class="hotspot-label">Hutan</span>
+                        </button>
+                    </div>
+
+                    <!-- Water Body - Ocean/River -->
+                    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2" style="z-index:10;">
+                        <button class="hotspot" data-hotspot="ocean" aria-label="Laut">
+                            <span class="hotspot-icon text-7xl">🌊</span>
+                            <span class="hotspot-label">Laut &amp; Sungai — Koleksi</span>
+                        </button>
+                    </div>
+
+                    <!-- Animated arrows showing cycle flow -->
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 5;"
+                        viewBox="0 0 800 600" preserveAspectRatio="none">
+                        <defs>
+                            <!-- Arrow markers with different colors -->
+                            <marker id="arrowYellow" markerWidth="12" markerHeight="12" refX="10" refY="6"
+                                orient="auto">
+                                <polygon points="0 0, 12 6, 0 12" fill="#fbbf24" />
+                            </marker>
+                            <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+                                <polygon points="0 0, 12 6, 0 12" fill="#60a5fa" />
+                            </marker>
+                            <marker id="arrowPurple" markerWidth="12" markerHeight="12" refX="10" refY="6"
+                                orient="auto">
+                                <polygon points="0 0, 12 6, 0 12" fill="#8b5cf6" />
+                            </marker>
+                            <marker id="arrowGreen" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+                                <polygon points="0 0, 12 6, 0 12" fill="#10b981" />
+                            </marker>
+                        </defs>
+
+                        <!-- Evaporation: Ocean to Sun -->
+                        <path d="M 400 520 Q 450 400 650 120" stroke="#fbbf24" stroke-width="5" fill="none"
+                            marker-end="url(#arrowYellow)" stroke-dasharray="15,8" opacity="0.8">
+                            <animate attributeName="stroke-dashoffset" from="0" to="46" dur="2.5s"
+                                repeatCount="indefinite" />
+                        </path>
+
+                        <!-- Condensation: Sun area to Clouds -->
+                        <path d="M 550 120 Q 400 100 250 150" stroke="#60a5fa" stroke-width="5" fill="none"
+                            marker-end="url(#arrowBlue)" stroke-dasharray="15,8" opacity="0.8">
+                            <animate attributeName="stroke-dashoffset" from="0" to="46" dur="2.5s"
+                                repeatCount="indefinite" />
+                        </path>
+
+                        <!-- Precipitation: Clouds to Rain -->
+                        <path d="M 200 180 L 260 300" stroke="#8b5cf6" stroke-width="5" fill="none"
+                            marker-end="url(#arrowPurple)" stroke-dasharray="15,8" opacity="0.8">
+                            <animate attributeName="stroke-dashoffset" from="0" to="46" dur="2.5s"
+                                repeatCount="indefinite" />
+                        </path>
+
+                        <!-- Rain to Ground -->
+                        <path d="M 300 320 L 250 420" stroke="#8b5cf6" stroke-width="5" fill="none"
+                            marker-end="url(#arrowPurple)" stroke-dasharray="15,8" opacity="0.8">
+                            <animate attributeName="stroke-dashoffset" from="0" to="46" dur="2.5s"
+                                repeatCount="indefinite" />
+                        </path>
+
+                        <!-- Collection: Ground to Ocean -->
+                        <path d="M 200 450 Q 250 480 380 510" stroke="#10b981" stroke-width="5" fill="none"
+                            marker-end="url(#arrowGreen)" stroke-dasharray="15,8" opacity="0.8">
+                            <animate attributeName="stroke-dashoffset" from="0" to="46" dur="2.5s"
+                                repeatCount="indefinite" />
+                        </path>
+                    </svg>
+
+                    <!-- Ground/Earth visual representation -->
+                    <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-green-600 to-green-400 rounded-b-3xl"
+                        style="z-index: 3;"></div>
+
+                    <!-- Water body visual -->
+                    <div class="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-blue-600 to-blue-400 rounded-b-3xl opacity-70"
+                        style="z-index: 4;"></div>
+
+                    <!-- Interactive hint badge -->
+                    <div class="absolute top-28 left-6 bg-gradient-to-r from-yellow-400 to-orange-400 px-4 py-2 rounded-full shadow-2xl text-sm font-bold text-white animate-bounce"
+                        style="z-index: 15;">
+                        👆 Klik untuk belajar!
+                    </div>
+
+                    <!-- Legend box -->
+                    <div class="absolute bottom-36 right-6 bg-white bg-opacity-95 rounded-2xl p-4 shadow-xl border-2 border-purple-300"
+                        style="z-index: 15;">
+                        <h4 class="font-bold text-purple-700 text-sm mb-2">📚 Legenda:</h4>
+                        <div class="space-y-1 text-xs">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-1 bg-yellow-400 rounded"></div>
+                                <span class="text-gray-700">Penguapan</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-1 bg-blue-400 rounded"></div>
+                                <span class="text-gray-700">Kondensasi</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-1 bg-purple-500 rounded"></div>
+                                <span class="text-gray-700">Presipitasi</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-1 bg-green-500 rounded"></div>
+                                <span class="text-gray-700">Koleksi</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Popup Container -->
+                <div id="popup-overlay"
+                    class="fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 hidden"
+                    style="margin: 0;">
+                    <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full mx-4 transform transition-all">
+                        <div id="popup-content" class="p-8"><!-- Content will be inserted here -->
+                        </div>
+                        <div class="text-center pb-6"><button id="close-popup"
+                                class="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-3 rounded-full font-bold hover:from-blue-600 hover:to-purple-600 transition-all transform hover:scale-105">
+                                Tutup ✕ </button>
+                        </div>
+                    </div>
+                </div>
+            </section><!-- Virtual Experiments & Activities -->
+            <section class="bg-white rounded-3xl shadow-2xl p-8 mb-8">
+                <div class="text-center mb-8">
+                    <div class="text-5xl mb-4">
+                        🔬
+                    </div>
+                    <h2 class="text-3xl font-bold mb-2" style="color: #667eea;">Eksperimen &amp; Aktivitas Virtual</h2>
+                    <p class="text-gray-600">Coba sendiri simulasi daur air yang seru!</p>
+                </div><!-- Experiment 1: Evaporation Simulator -->
+                <div
+                    class="mb-8 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-2xl p-6 border-4 border-yellow-300">
+                    <div class="flex items-center justify-between mb-4 flex-wrap gap-4">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-2" style="color: #f59e0b;">🌡️ Simulasi Penguapan</h3>
+                            <p class="text-gray-700">Lihat bagaimana suhu matahari mempengaruhi penguapan air!</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 mb-4">
+                        <div class="flex items-center justify-between mb-4"><label class="font-bold text-gray-700">Suhu
+                                Matahari: <span id="temp-value">25</span>°C</label>
+                            <div class="flex gap-2 evap-controls"><button id="temp-low"
+                                    class="bg-blue-400 text-white px-4 py-2 rounded-lg hover:bg-blue-500 transition-all">
+                                    ❄️ Dingin </button> <button id="temp-medium"
+                                    class="bg-yellow-400 text-white px-4 py-2 rounded-lg hover:bg-yellow-500 transition-all">
+                                    ☀️ Sedang </button> <button id="temp-high"
+                                    class="bg-red-400 text-white px-4 py-2 rounded-lg hover:bg-red-500 transition-all">
+                                    🔥 Panas </button>
+                            </div>
+                        </div>
+                        <div id="evaporation-container"
+                            class="relative bg-gradient-to-b from-blue-300 to-blue-500 rounded-xl h-64 overflow-hidden">
+                            <div class="absolute top-4 right-4 text-5xl" id="sun-icon">
+                                ☀️
+                            </div>
+                            <div class="absolute bottom-0 left-0 right-0 bg-blue-600 transition-all duration-1000"
+                                id="water-level" style="height: 60%;"></div>
+                            <div id="vapor-particles" class="absolute inset-0"></div>
+                            <div class="absolute bottom-4 left-4 bg-white bg-opacity-80 px-4 py-2 rounded-full"><span
+                                    class="font-bold text-blue-600">Level Air: <span
+                                        id="water-percentage">100</span>%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="evap-result" class="bg-white rounded-xl p-4 border-l-4 border-yellow-500 hidden">
+                        <p class="font-bold text-gray-700"></p>
+                    </div>
+                </div><!-- Experiment 2: Cloud Formation -->
+                <div class="mb-8 bg-gradient-to-r from-blue-100 to-indigo-100 rounded-2xl p-6 border-4 border-blue-300">
+                    <div class="mb-4">
+                        <h3 class="text-2xl font-bold mb-2" style="color: #3b82f6;">☁️ Pembentukan Awan</h3>
+                        <p class="text-gray-700">Kumpulkan uap air untuk membentuk awan!</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 mb-4">
+                        <div class="text-center mb-4"><button id="collect-vapor-btn"
+                                class="bg-gradient-to-r from-blue-400 to-indigo-500 text-white px-8 py-4 rounded-full text-xl font-bold hover:from-blue-500 hover:to-indigo-600 transition-all transform hover:scale-105">
+                                💨 Kumpulkan Uap Air </button>
+                        </div>
+                        <div class="relative bg-gradient-to-b from-sky-200 to-sky-100 rounded-xl h-48 overflow-hidden">
+                            <div id="cloud-container" class="absolute inset-0 flex items-center justify-center">
+                                <!-- Clouds will be added here -->
+                            </div>
+                            <div class="absolute top-4 left-4 bg-white bg-opacity-80 px-4 py-2 rounded-full"><span
+                                    class="font-bold text-blue-600">Uap Terkumpul: <span
+                                        id="vapor-count">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="cloud-result" class="bg-white rounded-xl p-4 border-l-4 border-blue-500 hidden">
+                        <p class="font-bold text-gray-700"></p>
+                    </div>
+                </div><!-- Experiment 3: Rain Maker -->
+                <div
+                    class="mb-8 bg-gradient-to-r from-purple-100 to-pink-100 rounded-2xl p-6 border-4 border-purple-300">
+                    <div class="mb-4">
+                        <h3 class="text-2xl font-bold mb-2" style="color: #8b5cf6;">🌧️ Pembuat Hujan Virtual</h3>
+                        <p class="text-gray-700">Isi awan sampai penuh dan lihat hujan turun!</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-6">
+                        <div class="text-center mb-4"><button id="fill-cloud-btn"
+                                class="bg-gradient-to-r from-purple-400 to-pink-500 text-white px-8 py-4 rounded-full text-xl font-bold hover:from-purple-500 hover:to-pink-600 transition-all transform hover:scale-105">
+                                💧 Tambah Air ke Awan </button> <button id="reset-rain-btn"
+                                class="ml-2 bg-gray-400 text-white px-6 py-4 rounded-full text-xl font-bold hover:bg-gray-500 transition-all">
+                                🔄 Reset </button>
+                        </div>
+                        <div
+                            class="relative bg-gradient-to-b from-sky-300 to-green-200 rounded-xl h-80 overflow-hidden">
+                            <!-- Cloud -->
+                            <div class="absolute top-8 left-1/2 transform -translate-x-1/2">
+                                <div class="text-6xl transition-all duration-500" id="rain-cloud">
+                                    ☁️
+                                </div>
+                            </div><!-- Progress Bar -->
+                            <div class="absolute top-28 left-1/2 transform -translate-x-1/2 w-64">
+                                <div class="bg-gray-200 rounded-full h-6 overflow-hidden">
+                                    <div id="cloud-fill-bar"
+                                        class="bg-gradient-to-r from-blue-400 to-purple-500 h-full transition-all duration-500"
+                                        style="width: 0%;"></div>
+                                </div>
+                                <p class="text-center mt-2 font-bold text-gray-700">Kapasitas Awan: <span
+                                        id="cloud-fill-percentage">0</span>%</p>
+                            </div><!-- Rain drops container -->
+                            <div id="rain-drops-container" class="absolute inset-0"></div><!-- Ground -->
+                            <div
+                                class="absolute bottom-0 left-0 right-0 bg-green-500 h-20 flex items-center justify-center">
+                                <div class="text-4xl">
+                                    🌱
+                                </div>
+                                <div class="text-4xl ml-4">
+                                    🌳
+                                </div>
+                                <div class="text-4xl ml-4">
+                                    🌲
+                                </div>
+                            </div><!-- Water collected indicator -->
+                            <div class="absolute bottom-4 left-4 bg-white bg-opacity-80 px-4 py-2 rounded-full"><span
+                                    class="font-bold text-blue-600">💧 Air Terkumpul: <span id="rain-collected">0</span>
+                                    ml</span>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Activity: Label the Cycle -->
+                <div class="bg-gradient-to-r from-green-100 to-teal-100 rounded-2xl p-6 border-4 border-green-300">
+                    <div class="mb-4">
+                        <h3 class="text-2xl font-bold mb-2" style="color: #10b981;">🎯Susun Urutan Daur Air!
+                        </h3>
+                        <p class="text-gray-700">Seret kartu-kartu ini ke urutan yang benar!</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-6">
+                        <div id="cards-container" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                            <div class="card-draggable bg-yellow-100 border-3 border-yellow-400 rounded-xl p-4 cursor-move hover:shadow-lg transition-all"
+                                data-order="1" draggable="true">
+                                <div class="text-4xl text-center mb-2">
+                                    ☀️
+                                </div>
+                                <p class="text-center font-bold text-gray-700">Penguapan</p>
+                            </div>
+                            <div class="card-draggable bg-blue-100 border-3 border-blue-400 rounded-xl p-4 cursor-move hover:shadow-lg transition-all"
+                                data-order="2" draggable="true">
+                                <div class="text-4xl text-center mb-2">
+                                    ☁️
+                                </div>
+                                <p class="text-center font-bold text-gray-700">Pembentukan Awan</p>
+                            </div>
+                            <div class="card-draggable bg-purple-100 border-3 border-purple-400 rounded-xl p-4 cursor-move hover:shadow-lg transition-all"
+                                data-order="3" draggable="true">
+                                <div class="text-4xl text-center mb-2">
+                                    🌧️
+                                </div>
+                                <p class="text-center font-bold text-gray-700">Hujan</p>
+                            </div>
+                            <div class="card-draggable bg-green-100 border-3 border-green-400 rounded-xl p-4 cursor-move hover:shadow-lg transition-all"
+                                data-order="4" draggable="true">
+                                <div class="text-4xl text-center mb-2">
+                                    🌊
+                                </div>
+                                <p class="text-center font-bold text-gray-700">Pengumpulan</p>
+                            </div>
+                        </div>
+                        <div class="text-center mb-4"><button id="shuffle-cards-btn"
+                                class="bg-gradient-to-r from-green-400 to-teal-500 text-white px-6 py-3 rounded-full font-bold hover:from-green-500 hover:to-teal-600 transition-all">
+                                🔀 Acak Kartu </button> <button id="check-order-btn"
+                                class="ml-2 bg-gradient-to-r from-blue-400 to-purple-500 text-white px-6 py-3 rounded-full font-bold hover:from-blue-500 hover:to-purple-600 transition-all">
+                                ✓ Cek Jawaban </button>
+                        </div>
+                        <div id="order-result" class="hidden bg-white rounded-xl p-4 border-l-4">
+                            <p class="font-bold text-center text-xl"></p>
+                        </div>
+                    </div>
+                </div>
+            </section><!-- Real Life Scenarios Section -->
+            <section class="mb-8">
+                <h2 class="text-4xl font-bold text-white text-center mb-4"
+                    style="text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">🏠 Daur Air di Kehidupan Sehari-hari</h2>
+                <p class="text-xl text-white text-center mb-8" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.3);">Klik
+                    kartu di bawah untuk melihat contoh daur air di sekitar rumahmu!</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"><!-- Scenario 1: Laundry -->
+                    <div class="scenario-card bg-white rounded-2xl p-6 shadow-lg cursor-pointer hover:shadow-2xl transition-all transform hover:scale-105"
+                        data-scenario="laundry" style="border-top: 6px solid #f59e0b;">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4">
+                                👕
+                            </div>
+                            <h3 class="text-xl font-bold mb-2" style="color: #f59e0b;">Menjemur Pakaian</h3>
+                            <p class="text-gray-600 text-sm">Kenapa pakaian basah bisa kering?</p>
+                            <div class="mt-4 text-purple-600 font-semibold text-sm">
+                                👆 Klik untuk belajar!
+                            </div>
+                        </div>
+                    </div><!-- Scenario 2: Glass -->
+                    <div class="scenario-card bg-white rounded-2xl p-6 shadow-lg cursor-pointer hover:shadow-2xl transition-all transform hover:scale-105"
+                        data-scenario="glass" style="border-top: 6px solid #3b82f6;">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4">
+                                🥤
+                            </div>
+                            <h3 class="text-xl font-bold mb-2" style="color: #3b82f6;">Gelas Berkeringat</h3>
+                            <p class="text-gray-600 text-sm">Kenapa gelas dingin jadi basah?</p>
+                            <div class="mt-4 text-purple-600 font-semibold text-sm">
+                                👆 Klik untuk belajar!
+                            </div>
+                        </div>
+                    </div><!-- Scenario 3: Mirror -->
+                    <div class="scenario-card bg-white rounded-2xl p-6 shadow-lg cursor-pointer hover:shadow-2xl transition-all transform hover:scale-105"
+                        data-scenario="mirror" style="border-top: 6px solid #8b5cf6;">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4">
+                                🪞
+                            </div>
+                            <h3 class="text-xl font-bold mb-2" style="color: #8b5cf6;">Cermin Berembun</h3>
+                            <p class="text-gray-600 text-sm">Kenapa cermin buram setelah mandi?</p>
+                            <div class="mt-4 text-purple-600 font-semibold text-sm">
+                                👆 Klik untuk belajar!
+                            </div>
+                        </div>
+                    </div><!-- Scenario 4: Puddle -->
+                    <div class="scenario-card bg-white rounded-2xl p-6 shadow-lg cursor-pointer hover:shadow-2xl transition-all transform hover:scale-105"
+                        data-scenario="puddle" style="border-top: 6px solid #10b981;">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4">
+                                🌊
+                            </div>
+                            <h3 class="text-xl font-bold mb-2" style="color: #10b981;">Genangan Menghilang</h3>
+                            <p class="text-gray-600 text-sm">Kemana perginya air hujan?</p>
+                            <div class="mt-4 text-purple-600 font-semibold text-sm">
+                                👆 Klik untuk belajar!
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Scenario Detail Modal -->
+                <div id="scenario-modal"
+                    class="fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 hidden"
+                    style="margin: 0;">
+                    <div class="bg-white rounded-3xl shadow-2xl max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
+                        <div id="scenario-content" class="p-8"><!-- Content will be inserted here -->
+                        </div>
+                        <div class="text-center pb-6"><button id="close-scenario-btn"
+                                class="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-3 rounded-full font-bold hover:from-blue-600 hover:to-purple-600 transition-all transform hover:scale-105">
+                                Tutup ✕ </button>
+                        </div>
+                    </div>
+                </div><!-- Interactive Challenge: Find Water Cycle at Home -->
+                <div class="bg-white rounded-3xl shadow-2xl p-8">
+                    <div class="text-center mb-6">
+                        <div class="text-5xl mb-4">
+                            🎮
+                        </div>
+                        <h3 class="text-3xl font-bold mb-2" style="color: #667eea;"> Temukan Daur Air di
+                            Rumahmu!</h3>
+                        <p class="text-gray-600">Klik setiap tempat di rumah yang menunjukkan daur air!</p>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="challenge-item bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl p-6 cursor-pointer hover:shadow-lg transition-all border-4 border-blue-300 relative"
+                            data-item="kitchen">
+                            <div class="text-5xl text-center mb-3">
+                                🍳
+                            </div>
+                            <p class="text-center font-bold text-gray-700">Dapur</p>
+                            <p class="text-center text-xs text-gray-600 mt-1">Air mendidih menguap</p>
+                            <div class="check-mark absolute top-2 right-2 text-3xl hidden">
+                                ✅
+                            </div>
+                        </div>
+                        <div class="challenge-item bg-gradient-to-br from-purple-100 to-purple-200 rounded-xl p-6 cursor-pointer hover:shadow-lg transition-all border-4 border-purple-300 relative"
+                            data-item="bathroom">
+                            <div class="text-5xl text-center mb-3">
+                                🚿
+                            </div>
+                            <p class="text-center font-bold text-gray-700">Kamar Mandi</p>
+                            <p class="text-center text-xs text-gray-600 mt-1">Uap air dari shower</p>
+                            <div class="check-mark absolute top-2 right-2 text-3xl hidden">
+                                ✅
+                            </div>
+                        </div>
+                        <div class="challenge-item bg-gradient-to-br from-green-100 to-green-200 rounded-xl p-6 cursor-pointer hover:shadow-lg transition-all border-4 border-green-300 relative"
+                            data-item="garden">
+                            <div class="text-5xl text-center mb-3">
+                                🌿
+                            </div>
+                            <p class="text-center font-bold text-gray-700">Taman</p>
+                            <p class="text-center text-xs text-gray-600 mt-1">Tanaman menyerap air</p>
+                            <div class="check-mark absolute top-2 right-2 text-3xl hidden">
+                                ✅
+                            </div>
+                        </div>
+                        <div class="challenge-item bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-xl p-6 cursor-pointer hover:shadow-lg transition-all border-4 border-yellow-300 relative"
+                            data-item="window">
+                            <div class="text-5xl text-center mb-3">
+                                🪟
+                            </div>
+                            <p class="text-center font-bold text-gray-700">Jendela</p>
+                            <p class="text-center text-xs text-gray-600 mt-1">Embun di pagi hari</p>
+                            <div class="check-mark absolute top-2 right-2 text-3xl hidden">
+                                ✅
+                            </div>
+                        </div>
+                    </div>
+                    <div id="challenge-result"
+                        class="bg-gradient-to-r from-green-400 to-blue-400 rounded-2xl p-6 text-center hidden">
+                        <div class="text-5xl mb-3">
+                            🎉
+                        </div>
+                        <h4 class="text-2xl font-bold text-white mb-2">Hebat Sekali!</h4>
+                        <p class="text-white text-lg">Kamu berhasil menemukan semua contoh daur air di rumah! Sekarang
+                            kamu tahu bahwa daur air terjadi di mana-mana! 🌟</p>
+                    </div>
+                </div>
+            </section><!-- Fun Facts -->
+            <section class="bg-gradient-to-r from-pink-400 to-purple-400 rounded-3xl shadow-2xl p-8 mb-8">
+                <h2 class="text-3xl font-bold text-white text-center mb-6">✨ Fakta Menarik tentang Air! ✨</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-lg">
+                        <div class="text-4xl mb-3">
+                            🌍
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-2">Tahukah kamu?</p>
+                        <p class="text-gray-600">70% permukaan Bumi tertutup air! Tapi hanya 3% yang merupakan air tawar
+                            yang bisa kita minum.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-lg">
+                        <div class="text-4xl mb-3">
+                            🌍
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-2">Air di Tubuh Kita!</p>
+                        <p class="text-gray-600">Tubuh manusia tersusun dari 60% air! Makanya kita harus minum air yang
+                            cukup setiap hari.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-lg">
+                        <div class="text-4xl mb-3">
+                            ⏰
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-2">Daur yang Tak Pernah Berhenti!</p>
+                        <p class="text-gray-600">Air yang kamu minum hari ini mungkin pernah diminum dinosaurus jutaan
+                            tahun lalu!</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-lg">
+                        <div class="text-4xl mb-3">
+                            🌧️
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-2">Hujan Itu Penting!</p>
+                        <p class="text-gray-600">Tanpa hujan, tanaman tidak bisa tumbuh dan kita tidak punya makanan.
+                            Hujan memberi kehidupan!</p>
+                    </div>
+                </div>
+            </section><!-- Story-Based Learning Adventure -->
+            <section class="mb-8">
+                <h2 class="text-4xl font-bold text-white text-center mb-4"
+                    style="text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">🎭 Petualangan Daur Air</h2>
+                <p class="text-xl text-white text-center mb-8" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.3);">Ikuti
+                    petualangan seru dan buat keputusan untuk membantu Tito menyelesaikan misinya!</p>
+                <div class="bg-white rounded-3xl shadow-2xl p-8">
+                    <div class="text-center mb-6">
+                        <div class="text-6xl mb-4">
+                            🎭
+                        </div>
+                        <h3 class="text-3xl font-bold mb-2" style="color: #667eea;">Petualangan Interaktif Tito</h3>
+                        <p class="text-gray-600">Bantu Tito melewati tahapan daur air dengan membuat pilihan yang tepat!
+                        </p>
+                    </div><!-- Progress Bar -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2"><span
+                                class="font-bold text-gray-700">Progress Petualangan:</span> <span
+                                id="story-progress-text" class="font-bold text-purple-600">Bagian 1 dari 5</span>
+                        </div>
+                        <div class="bg-gray-200 rounded-full h-4 overflow-hidden">
+                            <div id="story-progress-bar"
+                                class="bg-gradient-to-r from-blue-400 to-purple-500 h-full transition-all duration-500"
+                                style="width: 20%;"></div>
+                        </div>
+                    </div><!-- Story Content Area -->
+                    <div id="story-content"
+                        class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-8 border-4 border-purple-200 min-h-[400px]">
+                        <!-- Story will be rendered here -->
+                    </div><!-- Story Choices -->
+                    <div id="story-choices" class="mt-6 space-y-3"><!-- Choices will be rendered here -->
+                    </div><!-- Story Result -->
+                    <div id="story-result" class="mt-6 hidden"><!-- Result will be shown here -->
+                    </div><!-- Restart Button -->
+                    <div class="text-center mt-6"><button id="restart-story-btn"
+                            class="bg-gradient-to-r from-green-400 to-teal-500 text-white px-8 py-4 rounded-full text-xl font-bold hover:from-green-500 hover:to-teal-600 transition-all transform hover:scale-105 shadow-lg hidden">
+                            🔄 Mulai Petualangan Baru </button>
+                    </div>
+                </div>
+            </section><!-- Reflection & Literacy Section -->
+            <section class="mb-8">
+                <h2 class="text-4xl font-bold text-white text-center mb-4"
+                    style="text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">📝 Refleksi &amp; Literasi</h2>
+                <p class="text-xl text-white text-center mb-8" style="text-shadow: 1px 1px 2px rgba(0,0,0,0.3);">Mari
+                    kita renungkan apa yang sudah dipelajari dan baca cerita menarik!</p><!-- Reading Section -->
+                <div class="bg-white rounded-3xl shadow-2xl p-8 mb-6">
+                    <div class="text-center mb-6">
+                        <div class="text-5xl mb-4">
+                            📚
+                        </div>
+                        <h3 class="text-3xl font-bold mb-2" style="color: #667eea;">Petualangan Si Tetesan Air
+                        </h3>
+                        <p class="text-gray-600">Bacalah cerita ini dengan seksama!</p>
+                    </div>
+                    <div
+                        class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8 border-4 border-blue-200 mb-6">
+                        <div class="prose max-w-none">
+                            <p class="text-lg text-gray-700 leading-relaxed mb-4"><span
+                                    class="text-3xl float-left mr-3">💧</span> <strong>Namaku Tito, sebuah tetesan air
+                                    yang tinggal di Samudera Pasifik.</strong> Setiap hari aku bermain bersama
+                                teman-temanku di lautan yang luas. Ombak besar membawa kami naik turun, dan kami sangat
+                                senang!</p>
+                            <p class="text-lg text-gray-700 leading-relaxed mb-4">Suatu hari, matahari bersinar sangat
+                                terang dan panas. <strong>"Aduh, panas sekali!"</strong> kataku. Tiba-tiba, aku
+                                merasakan tubuhku menjadi ringan. Aku berubah menjadi uap air! <strong>"Wah, aku bisa
+                                    terbang!"</strong> teriakku senang. Aku naik tinggi ke langit bersama ribuan teman
+                                lainnya.</p>
+                            <p class="text-lg text-gray-700 leading-relaxed mb-4"><span
+                                    class="text-3xl float-right ml-3">☁️</span> Di langit, udaranya dingin sekali. Aku
+                                dan teman-temanku saling berpegangan dan membentuk awan putih yang indah.
+                                <strong>"Lihat, kita jadi awan!"</strong> kata temanku Tina. Kami melayang-layang di
+                                langit, melihat pemandangan bumi dari atas. Sangat indah!
+                            </p>
+                            <p class="text-lg text-gray-700 leading-relaxed mb-4">Semakin lama, awan kami semakin besar
+                                dan berat. <strong>"Aku tidak kuat lagi!"</strong> kata awan. Tiba-tiba, kami jatuh
+                                sebagai tetesan hujan! <strong>"Wheee!"</strong> kami berteriak senang sambil jatuh ke
+                                bumi.</p>
+                            <p class="text-lg text-gray-700 leading-relaxed mb-4"><span
+                                    class="text-3xl float-left mr-3">🌱</span> Aku mendarat di sebuah taman. Akarnya
+                                menyerapku masuk ke dalam tanah. <strong>"Terima kasih, Tito! Kamu membantuku
+                                    tumbuh,"</strong> kata pohon mangga. Aku senang bisa membantu! Setelah beberapa
+                                hari, aku mengalir melalui tanah menuju sungai kecil.</p>
+                            <p class="text-lg text-gray-700 leading-relaxed"><span
+                                    class="text-3xl float-right ml-3">🌊</span> Sungai membawaku kembali ke laut.
+                                <strong>"Aku pulang!"</strong> teriakku gembira. Di laut, aku bertemu teman-teman
+                                lamaku. Kami berbagi cerita tentang petualangan kami. Dan aku tahu, suatu hari nanti,
+                                aku akan memulai petualangan baru lagi. <strong>Karena daur air tidak pernah
+                                    berhenti!</strong>
+                            </p>
+                        </div>
+                    </div><!-- Reading Comprehension Questions -->
+                    <div class="bg-gradient-to-r from-green-50 to-teal-50 rounded-2xl p-6 border-4 border-green-300">
+                        <h4 class="text-2xl font-bold mb-4 text-center" style="color: #10b981;">📝 Pertanyaan Pemahaman
+                            Bacaan</h4>
+                        <div class="space-y-4" id="reading-questions"><!-- Question 1 -->
+                            <div class="reading-question bg-white rounded-xl p-4">
+                                <p class="font-bold text-gray-800 mb-3">1. Dimana Tito tinggal pada awalnya?</p>
+                                <div class="space-y-2">
+                                    <div class="reading-option bg-blue-50 border-2 border-blue-200 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-all"
+                                        data-reading-q="1" data-reading-correct="true"><span
+                                            class="font-semibold">A.</span> Di Samudera Pasifik
+                                    </div>
+                                    <div class="reading-option bg-blue-50 border-2 border-blue-200 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-all"
+                                        data-reading-q="1" data-reading-correct="false"><span
+                                            class="font-semibold">B.</span> Di sungai
+                                    </div>
+                                    <div class="reading-option bg-blue-50 border-2 border-blue-200 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-all"
+                                        data-reading-q="1" data-reading-correct="false"><span
+                                            class="font-semibold">C.</span> Di awan
+                                    </div>
+                                </div>
+                                <div class="reading-feedback mt-2 hidden"></div>
+                            </div><!-- Question 2 -->
+                            <div class="reading-question bg-white rounded-xl p-4">
+                                <p class="font-bold text-gray-800 mb-3">2. Apa yang membuat Tito berubah menjadi uap
+                                    air?</p>
+                                <div class="space-y-2">
+                                    <div class="reading-option bg-blue-50 border-2 border-blue-200 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-all"
+                                        data-reading-q="2" data-reading-correct="false"><span
+                                            class="font-semibold">A.</span> Angin kencang
+                                    </div>
+                                    <div class="reading-option bg-blue-50 border-2 border-blue-200 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-all"
+                                        data-reading-q="2" data-reading-correct="true"><span
+                                            class="font-semibold">B.</span> Panas matahari
+                                    </div>
+                                    <div class="reading-option bg-blue-50 border-2 border-blue-200 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-all"
+                                        data-reading-q="2" data-reading-correct="false"><span
+                                            class="font-semibold">C.</span> Hujan deras
+                                    </div>
+                                </div>
+                                <div class="reading-feedback mt-2 hidden"></div>
+                            </div><!-- Question 3 -->
+                            <div class="reading-question bg-white rounded-xl p-4">
+                                <p class="font-bold text-gray-800 mb-3">3. Siapa yang terbantu oleh Tito saat ia jatuh
+                                    sebagai hujan?</p>
+                                <div class="space-y-2">
+                                    <div class="reading-option bg-blue-50 border-2 border-blue-200 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-all"
+                                        data-reading-q="3" data-reading-correct="false"><span
+                                            class="font-semibold">A.</span> Ikan di laut
+                                    </div>
+                                    <div class="reading-option bg-blue-50 border-2 border-blue-200 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-all"
+                                        data-reading-q="3" data-reading-correct="true"><span
+                                            class="font-semibold">B.</span> Pohon mangga
+                                    </div>
+                                    <div class="reading-option bg-blue-50 border-2 border-blue-200 rounded-lg p-3 cursor-pointer hover:bg-blue-100 transition-all"
+                                        data-reading-q="3" data-reading-correct="false"><span
+                                            class="font-semibold">C.</span> Burung di langit
+                                    </div>
+                                </div>
+                                <div class="reading-feedback mt-2 hidden"></div>
+                            </div>
+                        </div>
+                        <div id="reading-result" class="mt-6 hidden">
+                            <div class="bg-gradient-to-r from-green-400 to-blue-400 rounded-xl p-6 text-center">
+                                <div class="text-5xl mb-3">
+                                    🎉
+                                </div>
+                                <p class="text-2xl font-bold text-white mb-2">Skor Membaca:</p>
+                                <p id="reading-score-display" class="text-4xl font-bold text-white"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Reflection Journal -->
+                <div class="bg-white rounded-3xl shadow-2xl p-8">
+                    <div class="text-center mb-6">
+                        <div class="text-5xl mb-4">
+                            📝
+                        </div>
+                        <h3 class="text-3xl font-bold mb-2" style="color: #667eea;">Jurnal Refleksi Pribadi</h3>
+                        <p class="text-gray-600">Tuliskan pemikiran dan perasaanmu tentang daur air!</p>
+                    </div>
+                    <div class="space-y-6"><!-- Reflection Question 1 -->
+                        <div
+                            class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-6 border-l-4 border-purple-500">
+                            <label for="reflection1" class="block text-lg font-bold text-gray-800 mb-3"> 🤔 Hal paling
+                                menarik yang kamu pelajari hari ini tentang daur air adalah... </label> <textarea
+                                id="reflection1" rows="4"
+                                class="w-full px-4 py-3 border-2 border-purple-300 rounded-xl focus:outline-none focus:border-purple-500 text-gray-700"
+                                placeholder="Contoh: Aku belajar bahwa air yang kuminum mungkin pernah diminum dinosaurus..."></textarea>
+                        </div><!-- Reflection Question 2 -->
+                        <div
+                            class="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-2xl p-6 border-l-4 border-blue-500">
+                            <label for="reflection2" class="block text-lg font-bold text-gray-800 mb-3"> 💡 Setelah
+                                belajar tentang daur air, aku akan... </label> <textarea id="reflection2" rows="4"
+                                class="w-full px-4 py-3 border-2 border-blue-300 rounded-xl focus:outline-none focus:border-blue-500 text-gray-700"
+                                placeholder="Contoh: Aku akan lebih menghemat air saat mandi..."></textarea>
+                        </div><!-- Reflection Question 3 -->
+                        <div
+                            class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl p-6 border-l-4 border-green-500">
+                            <label for="reflection3" class="block text-lg font-bold text-gray-800 mb-3"> 🌍 Mengapa daur
+                                air penting untuk kehidupan di Bumi? </label> <textarea id="reflection3" rows="4"
+                                class="w-full px-4 py-3 border-2 border-green-300 rounded-xl focus:outline-none focus:border-green-500 text-gray-700"
+                                placeholder="Tuliskan pendapatmu..."></textarea>
+                        </div><!-- Drawing Section -->
+                        <div
+                            class="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-2xl p-6 border-l-4 border-yellow-500">
+                            <h4 class="text-lg font-bold text-gray-800 mb-3">🎨 Gambar Daur Air Versimu!</h4>
+                            <p class="text-gray-600 mb-4">Gunakan area di bawah untuk menggambar daur air dengan caramu
+                                sendiri!</p>
+                            <div class="bg-white rounded-xl border-4 border-yellow-300 mb-4">
+                                <canvas id="drawing-canvas" width="800" height="400"
+                                    class="w-full rounded-xl cursor-crosshair"></canvas>
+                            </div>
+                            <div class="flex gap-3 flex-wrap justify-center"><button id="color-black"
+                                    class="w-12 h-12 rounded-full bg-black hover:scale-110 transition-all border-4 border-gray-300"></button>
+                                <button id="color-blue"
+                                    class="w-12 h-12 rounded-full bg-blue-500 hover:scale-110 transition-all border-4 border-gray-300"></button>
+                                <button id="color-green"
+                                    class="w-12 h-12 rounded-full bg-green-500 hover:scale-110 transition-all border-4 border-gray-300"></button>
+                                <button id="color-yellow"
+                                    class="w-12 h-12 rounded-full bg-yellow-400 hover:scale-110 transition-all border-4 border-gray-300"></button>
+                                <button id="color-red"
+                                    class="w-12 h-12 rounded-full bg-red-500 hover:scale-110 transition-all border-4 border-gray-300"></button>
+                                <button id="color-purple"
+                                    class="w-12 h-12 rounded-full bg-purple-500 hover:scale-110 transition-all border-4 border-gray-300"></button>
+                                <button id="clear-canvas"
+                                    class="px-6 py-2 bg-gray-400 text-white rounded-full font-bold hover:bg-gray-500 transition-all">
+                                    🗑️ Hapus Semua </button>
+                            </div>
+                        </div><!-- Save Reflection Button -->
+                        <div class="text-center"><button id="save-reflection-btn"
+                                class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-4 rounded-full text-xl font-bold hover:from-purple-600 hover:to-pink-600 transition-all transform hover:scale-105 shadow-lg">
+                                💾 Simpan Refleksi </button>
+                        </div><!-- Reflection Saved Message -->
+                        <div id="reflection-saved"
+                            class="hidden bg-gradient-to-r from-green-400 to-blue-400 rounded-2xl p-6 text-center">
+                            <div class="text-5xl mb-3">
+                                ✅
+                            </div>
+                            <h4 class="text-2xl font-bold text-white mb-2">Refleksimu Tersimpan!</h4>
+                            <p class="text-white text-lg">Hebat! Kamu sudah menyelesaikan refleksi dan mendapat lencana
+                                baru! 🏅</p>
+                        </div>
+                    </div>
+                </div>
+            </section><!-- Quiz Section -->
+            <section class="bg-white rounded-3xl shadow-2xl p-8">
+                <div class="text-center mb-6">
+                    <div class="text-5xl mb-4">
+                        🎯
+                    </div>
+                    <h2 id="quiz-title" class="text-3xl font-bold mb-2" style="color: #667eea;">Uji Pengetahuanmu!</h2>
+                    <p class="text-gray-600">Jawab pertanyaan di bawah ini dengan benar ya!</p>
+                </div>
+                <div id="quiz-container" class="space-y-6"><!-- Question 1 -->
+                    <div class="quiz-question">
+                        <p class="text-xl font-bold mb-4 text-gray-800">1. Proses air berubah menjadi uap disebut...</p>
+                        <div class="space-y-3">
+                            <div class="quiz-option bg-blue-50 border-2 border-blue-200 rounded-xl p-4 hover:bg-blue-100"
+                                data-question="1" data-correct="true"><span class="font-semibold">A.</span> Penguapan
+                                (Evaporasi)
+                            </div>
+                            <div class="quiz-option bg-blue-50 border-2 border-blue-200 rounded-xl p-4 hover:bg-blue-100"
+                                data-question="1" data-correct="false"><span class="font-semibold">B.</span> Pengembunan
+                                (Kondensasi)
+                            </div>
+                            <div class="quiz-option bg-blue-50 border-2 border-blue-200 rounded-xl p-4 hover:bg-blue-100"
+                                data-question="1" data-correct="false"><span class="font-semibold">C.</span> Pengumpulan
+                                (Koleksi)
+                            </div>
+                        </div>
+                        <div class="feedback mt-3 hidden"></div>
+                    </div><!-- Question 2 -->
+                    <div class="quiz-question">
+                        <p class="text-xl font-bold mb-4 text-gray-800">2. Awan terbentuk karena proses...</p>
+                        <div class="space-y-3">
+                            <div class="quiz-option bg-blue-50 border-2 border-blue-200 rounded-xl p-4 hover:bg-blue-100"
+                                data-question="2" data-correct="false"><span class="font-semibold">A.</span> Penguapan
+                            </div>
+                            <div class="quiz-option bg-blue-50 border-2 border-blue-200 rounded-xl p-4 hover:bg-blue-100"
+                                data-question="2" data-correct="true"><span class="font-semibold">B.</span> Pengembunan
+                                (Kondensasi)
+                            </div>
+                            <div class="quiz-option bg-blue-50 border-2 border-blue-200 rounded-xl p-4 hover:bg-blue-100"
+                                data-question="2" data-correct="false"><span class="font-semibold">C.</span> Hujan
+                            </div>
+                        </div>
+                        <div class="feedback mt-3 hidden"></div>
+                    </div><!-- Question 3 -->
+                    <div class="quiz-question">
+                        <p class="text-xl font-bold mb-4 text-gray-800">3. Berapa persen permukaan Bumi yang tertutup
+                            air?</p>
+                        <div class="space-y-3">
+                            <div class="quiz-option bg-blue-50 border-2 border-blue-200 rounded-xl p-4 hover:bg-blue-100"
+                                data-question="3" data-correct="false"><span class="font-semibold">A.</span> 50%
+                            </div>
+                            <div class="quiz-option bg-blue-50 border-2 border-blue-200 rounded-xl p-4 hover:bg-blue-100"
+                                data-question="3" data-correct="true"><span class="font-semibold">B.</span> 70%
+                            </div>
+                            <div class="quiz-option bg-blue-50 border-2 border-blue-200 rounded-xl p-4 hover:bg-blue-100"
+                                data-question="3" data-correct="false"><span class="font-semibold">C.</span> 90%
+                            </div>
+                        </div>
+                        <div class="feedback mt-3 hidden"></div>
+                    </div>
+                </div>
+                <div id="quiz-result" class="mt-8 text-center hidden">
+                    <div class="bg-gradient-to-r from-green-400 to-blue-400 rounded-2xl p-6 inline-block">
+                        <div class="text-5xl mb-3">
+                            🎉
+                        </div>
+                        <p class="text-2xl font-bold text-white mb-2">Skormu:</p>
+                        <p id="score-display" class="text-4xl font-bold text-white"></p><button id="retry-btn"
+                            class="mt-4 bg-white text-blue-600 px-6 py-3 rounded-full font-bold hover:bg-blue-50 transition-all">
+                            Coba Lagi! 🔄 </button>
+                    </div>
+                </div>
+            </section>
+        </main><!-- Footer -->
+        <footer class="text-center py-8 text-white">
+            <p class="text-lg mb-2">💧 Jaga Air, Jaga Kehidupan! 🌍</p>
+            <p class="text-sm opacity-80">Belajar dengan gembira bersama Daur Air</p>
+        </footer>
+    </div>
+    <script>
+        const defaultConfig = {
+            background_color: "#667eea",
+            surface_color: "#ffffff",
+            text_color: "#374151",
+            primary_action_color: "#fbbf24",
+            secondary_action_color: "#60a5fa",
+            main_title: "Petualangan Daur Air",
+            subtitle: "Ayo Belajar Tentang Perjalanan Air!",
+            intro_text: "Daur air adalah perjalanan air yang tidak pernah berhenti di Bumi! Air bergerak dari laut, naik ke langit, turun sebagai hujan, dan kembali lagi ke laut. Yuk, kita pelajari bersama!",
+            quiz_title: "Uji Pengetahuanmu!",
+            font_family: "Arial",
+            font_size: 16
+        };
+
+        let answeredQuestions = new Set();
+        let correctAnswers = 0;
+        let totalQuestions = 3;
+
+        // User data
+        let userName = '';
+        let userLevel = ''; // beginner, intermediate, advanced
+        let userLearningStyle = ''; // visual, auditory, kinesthetic, reading
+
+        // Differentiation settings
+        const differentiationSettings = {
+            beginner: {
+                vocabularyLevel: 'simple',
+                explanationDepth: 'basic',
+                quizDifficulty: 'easy',
+                exampleComplexity: 'simple',
+                supportLevel: 'high'
+            },
+            intermediate: {
+                vocabularyLevel: 'moderate',
+                explanationDepth: 'detailed',
+                quizDifficulty: 'medium',
+                exampleComplexity: 'moderate',
+                supportLevel: 'medium'
+            },
+            advanced: {
+                vocabularyLevel: 'advanced',
+                explanationDepth: 'comprehensive',
+                quizDifficulty: 'hard',
+                exampleComplexity: 'complex',
+                supportLevel: 'low'
+            }
+        };
+
+        // Gamification System
+        let totalPoints = 0;
+        let achievements = {
+            first_click: false,
+            evaporation_expert: false,
+            cloud_master: false,
+            rain_maker: false,
+            perfect_order: false,
+            quiz_champion: false,
+            explorer: false,
+            water_scientist: false
+        };
+
+        // Setup welcome modal
+        function setupWelcomeModal() {
+            const welcomeModal = document.getElementById('welcome-modal');
+            const welcomeForm = document.getElementById('welcome-form');
+            const userNameInput = document.getElementById('user-name-input');
+            const userGreeting = document.getElementById('user-greeting');
+            const userNameDisplay = document.getElementById('user-name-display');
+            const startBtn = document.getElementById('start-learning-btn');
+            const selectionHint = document.getElementById('selection-hint');
+
+            // Since level selection was removed, default to 'intermediate'
+            if (!userLevel) userLevel = 'intermediate';
+
+            // Handle learning level selection
+            const levelOptions = document.querySelectorAll('.learning-level-option');
+            levelOptions.forEach(option => {
+                option.addEventListener('click', function () {
+                    // Remove selection from all
+                    levelOptions.forEach(opt => {
+                        opt.style.borderWidth = '3px';
+                        opt.querySelector('.level-check').classList.add('hidden');
+                    });
+
+                    // Mark this as selected
+                    this.style.borderWidth = '4px';
+                    this.querySelector('.level-check').classList.remove('hidden');
+                    userLevel = this.dataset.level;
+
+                    checkFormComplete();
+                });
+            });
+
+            // Handle learning style selection
+            const styleOptions = document.querySelectorAll('.learning-style-option');
+            styleOptions.forEach(option => {
+                option.addEventListener('click', function () {
+                    // Remove selection from all
+                    styleOptions.forEach(opt => {
+                        opt.style.borderWidth = '2px';
+                        opt.querySelector('.style-check').classList.add('hidden');
+                    });
+
+                    // Mark this as selected
+                    this.style.borderWidth = '3px';
+                    this.querySelector('.style-check').classList.remove('hidden');
+                    userLearningStyle = this.dataset.style;
+
+                    checkFormComplete();
+                });
+            });
+
+            function checkFormComplete() {
+                // require only learning style (name is checked on submit)
+                if (userLearningStyle) {
+                    startBtn.disabled = false;
+                    startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    startBtn.classList.add('hover:scale-105');
+                    selectionHint.textContent = '✓ Siap untuk memulai!';
+                    selectionHint.classList.remove('text-gray-500');
+                    selectionHint.classList.add('text-green-600', 'font-bold');
+                }
+            }
+
+            welcomeForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                userName = userNameInput.value.trim();
+
+                // If name is missing, show hint and focus the input
+                if (!userName) {
+                    selectionHint.textContent = 'Masukkan nama terlebih dahulu';
+                    selectionHint.classList.remove('text-gray-500', 'text-green-600');
+                    selectionHint.classList.add('text-red-600', 'font-bold');
+                    userNameInput.focus();
+                    return;
+                }
+
+                if (userName && userLearningStyle) {
+                    // Hide modal
+                    welcomeModal.classList.add('hidden');
+                    welcomeModal.classList.remove('flex');
+
+                    // Show greeting with personalized message
+                    userNameDisplay.textContent = userName;
+                    userGreeting.style.display = 'block';
+
+                    // Apply differentiation
+                    applyDifferentiation();
+
+                    // Show personalized welcome message
+                    const levelNames = {
+                        beginner: 'Pemula',
+                        intermediate: 'Menengah',
+                        advanced: 'Mahir'
+                    };
+                    const styleNames = {
+                        visual: 'Visual',
+                        auditory: 'Auditori',
+                        kinesthetic: 'Kinestetik',
+                        reading: 'Membaca'
+                    };
+
+                    // Welcome bonus points
+                    addPoints(10, `Selamat datang, ${userName}!`);
+
+                    // Show personalized tips based on learning style
+                    setTimeout(() => {
+                        showLearningStyleTips();
+                    }, 2000);
+                }
+            });
+        }
+
+        function applyDifferentiation() {
+            const settings = differentiationSettings[userLevel];
+
+            // Adjust content visibility based on level
+            if (userLevel === 'beginner') {
+                // Hide advanced sections for beginners
+                const advancedSections = document.querySelectorAll('[data-difficulty="advanced"]');
+                advancedSections.forEach(section => {
+                    section.style.display = 'none';
+                });
+            }
+
+            // Highlight content based on learning style
+            highlightPreferredContent();
+        }
+
+        function highlightPreferredContent() {
+            // Add visual indicators for preferred learning style
+            const styleIndicators = {
+                visual: '👁️ Khusus untukmu!',
+                auditory: '👂 Khusus untukmu!',
+                kinesthetic: '✋ Khusus untukmu!',
+                reading: '📚 Khusus untukmu!'
+            };
+
+            const indicator = styleIndicators[userLearningStyle];
+
+            // Add badges to relevant sections
+            if (userLearningStyle === 'visual') {
+                // Highlight interactive map
+                const mapSection = document.querySelector('#popup-overlay').previousElementSibling;
+                if (mapSection) {
+                    const badge = document.createElement('div');
+                    badge.className = 'inline-block bg-yellow-400 text-white px-4 py-2 rounded-full text-sm font-bold ml-3';
+                    badge.textContent = indicator;
+                    mapSection.querySelector('h2').appendChild(badge);
+                }
+            } else if (userLearningStyle === 'kinesthetic') {
+                // Highlight experiments
+                const expSection = document.querySelector('[id*="evaporation-container"]')?.closest('section');
+                if (expSection) {
+                    const badge = document.createElement('div');
+                    badge.className = 'inline-block bg-teal-400 text-white px-4 py-2 rounded-full text-sm font-bold ml-3';
+                    badge.textContent = indicator;
+                    const heading = expSection.querySelector('h2') || expSection.querySelector('h3');
+                    if (heading) heading.appendChild(badge);
+                }
+            } else if (userLearningStyle === 'auditory') {
+                // Highlight story section
+                const storySection = document.querySelector('#story-content')?.closest('section');
+                if (storySection) {
+                    const badge = document.createElement('div');
+                    badge.className = 'inline-block bg-pink-400 text-white px-4 py-2 rounded-full text-sm font-bold ml-3';
+                    badge.textContent = indicator;
+                    const heading = storySection.querySelector('h2');
+                    if (heading) heading.appendChild(badge);
+                }
+            } else if (userLearningStyle === 'reading') {
+                // Highlight reading section
+                const readingSection = document.querySelector('#reflection1')?.closest('section');
+                if (readingSection) {
+                    const badge = document.createElement('div');
+                    badge.className = 'inline-block bg-orange-400 text-white px-4 py-2 rounded-full text-sm font-bold ml-3';
+                    badge.textContent = indicator;
+                    const heading = readingSection.querySelector('h2');
+                    if (heading) heading.appendChild(badge);
+                }
+            }
+        }
+
+        function showLearningStyleTips() {
+            const tips = {
+                visual: {
+                    icon: '👁️',
+                    title: 'Tips untuk Pembelajar Visual',
+                    message: 'Kamu belajar lebih baik dengan gambar dan diagram! Perhatikan peta interaktif dan animasi di halaman ini.',
+                    color: 'yellow'
+                },
+                auditory: {
+                    icon: '👂',
+                    title: 'Tips untuk Pembelajar Auditori',
+                    message: 'Kamu belajar lebih baik dengan mendengar! Coba baca cerita dengan suara keras dan jelaskan konsep kepada teman.',
+                    color: 'pink'
+                },
+                kinesthetic: {
+                    icon: '✋',
+                    title: 'Tips untuk Pembelajar Kinestetik',
+                    message: 'Kamu belajar lebih baik dengan praktek! Jangan lewatkan eksperimen virtual dan aktivitas interaktif.',
+                    color: 'teal'
+                },
+                reading: {
+                    icon: '📚',
+                    title: 'Tips untuk Pembelajar Membaca',
+                    message: 'Kamu belajar lebih baik dengan membaca! Luangkan waktu untuk membaca semua penjelasan dan cerita dengan seksama.',
+                    color: 'orange'
+                }
+            };
+
+            const tip = tips[userLearningStyle];
+            const notification = document.createElement('div');
+            notification.className = `fixed top-32 right-8 bg-gradient-to-r from-${tip.color}-400 to-${tip.color}-500 text-white px-6 py-4 rounded-2xl shadow-2xl max-w-sm z-50 animate-slideIn`;
+            notification.style.animation = 'fadeInUp 0.5s ease-out';
+            notification.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="text-4xl">${tip.icon}</div>
+                    <div>
+                        <p class="font-bold text-lg mb-1">${tip.title}</p>
+                        <p class="text-sm">${tip.message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-white hover:text-gray-200 text-2xl leading-none">&times;</button>
+                </div>
+            `;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.transition = 'opacity 0.5s, transform 0.5s';
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => notification.remove(), 500);
+            }, 8000);
+        }
+
+        // Story-Based Learning System
+        let currentStoryPart = 0;
+        let storyChoices = [];
+        let storyScore = 0;
+
+        const storyData = [
+            {
+                part: 1,
+                title: "Di Samudera Pasifik",
+                emoji: "🌊",
+                narrative: `Hai ${userName || 'teman'}! Aku Tito, sebuah tetesan air yang tinggal di Samudera Pasifik yang luas. Hari ini aku merasa sangat bersemangat karena akan memulai petualangan besar! Aku ingin menjelajahi seluruh daur air.\n\nMatahari mulai bersinar terang di atas lautan. Aku merasakan panasnya! Teman-temanku berkata bahwa ini adalah kesempatan bagus untuk memulai perjalanan.`,
+                question: "Apa yang harus Tito lakukan dengan panas matahari ini?",
+                choices: [
+                    {
+                        text: "Bersembunyi di dalam laut yang dalam untuk menghindari panas",
+                        correct: false,
+                        feedback: "Hmm, kalau aku bersembunyi, aku tidak akan pernah memulai petualangan! Air di laut dalam sulit menguap.",
+                        explanation: "Air yang berada di permukaan laut lebih mudah menguap karena langsung terkena sinar matahari. Air di dalam laut tidak mendapat cukup panas untuk menguap."
+                    },
+                    {
+                        text: "Tetap di permukaan laut dan menyerap panas matahari",
+                        correct: true,
+                        feedback: "Bagus sekali! Aku menyerap panas matahari dan mulai berubah menjadi uap air. Aku merasa tubuhku menjadi ringan!",
+                        explanation: "Ketika air di permukaan laut terkena panas matahari, air akan menguap (evaporasi) dan berubah menjadi uap air yang naik ke atmosfer. Ini adalah awal dari daur air!",
+                        points: 20
+                    },
+                    {
+                        text: "Berenang ke pantai terdekat",
+                        correct: false,
+                        feedback: "Aku mencoba berenang ke pantai, tapi perjalanannya terlalu jauh dan aku kelelahan. Aku kembali ke tempat semula.",
+                        explanation: "Untuk memulai daur air, tetesan air perlu menguap terlebih dahulu, bukan berpindah tempat secara horizontal."
+                    }
+                ],
+                concept: "Evaporasi (Penguapan)",
+                conceptExplanation: "Penguapan adalah proses perubahan air dari bentuk cair menjadi uap (gas) karena panas. Matahari adalah sumber energi utama untuk penguapan di Bumi!"
+            },
+            {
+                part: 2,
+                title: "Naik ke Langit",
+                emoji: "☁️",
+                narrative: `Wah, aku sekarang jadi uap air! Tubuhku terasa sangat ringan dan aku mulai naik ke langit. Semakin tinggi aku terbang, semakin dingin udaranya. Aku melihat banyak teman-teman uap air lainnya di sekitarku.\n\nUdaranya semakin dingin! Aku mulai merasakan perubahan pada tubuhku. Banyak uap air berkumpul di sini di ketinggian.`,
+                question: "Apa yang terjadi pada Tito ketika uap air bertemu udara dingin di langit?",
+                choices: [
+                    {
+                        text: "Tito tetap menjadi uap dan terus terbang lebih tinggi",
+                        correct: false,
+                        feedback: "Aku mencoba terbang lebih tinggi, tapi udaranya terlalu dingin. Aku tidak bisa bertahan sebagai uap!",
+                        explanation: "Udara dingin membuat uap air kehilangan energi dan tidak bisa tetap dalam bentuk gas."
+                    },
+                    {
+                        text: "Tito berubah menjadi tetesan air kecil dan berkumpul dengan teman-teman membentuk awan",
+                        correct: true,
+                        feedback: "Ya! Tubuhku berubah jadi tetesan air kecil. Aku dan ribuan teman lainnya saling berpegangan membentuk awan putih yang indah!",
+                        explanation: "Ini adalah proses kondensasi! Ketika uap air bertemu udara dingin, uap berubah kembali menjadi tetesan air kecil yang berkumpul membentuk awan.",
+                        points: 20
+                    },
+                    {
+                        text: "Tito langsung jatuh kembali ke laut",
+                        correct: false,
+                        feedback: "Belum waktunya jatuh! Tetesan air kecil masih sangat ringan dan bisa tetap melayang di udara membentuk awan.",
+                        explanation: "Tetesan air yang baru terbentuk masih terlalu kecil dan ringan untuk jatuh. Mereka perlu berkumpul menjadi lebih besar dulu."
+                    }
+                ],
+                concept: "Kondensasi (Pengembunan)",
+                conceptExplanation: "Kondensasi adalah proses perubahan uap air menjadi tetesan air cair karena pendinginan. Awan terbentuk dari jutaan tetesan air kecil hasil kondensasi!"
+            },
+            {
+                part: 3,
+                title: "Di Dalam Awan",
+                emoji: "☁️",
+                narrative: `Aku sekarang bagian dari awan yang besar! Kami melayang di langit, dibawa angin melintasi daratan. Dari sini, aku bisa melihat pemandangan yang indah: gunung, hutan, kota, dan sawah.\n\nAwanku semakin gelap dan berat. Semakin banyak tetesan air yang bergabung. Aku merasa awan ini tidak bisa menahan kami semua lebih lama lagi!`,
+                question: "Awan sudah terlalu berat! Apa yang akan terjadi pada Tito?",
+                choices: [
+                    {
+                        text: "Awan pecah dan Tito menguap kembali menjadi gas",
+                        correct: false,
+                        feedback: "Bukan begitu! Awan tidak pecah menjadi uap. Tetesan air di dalam awan justru semakin besar.",
+                        explanation: "Awan tidak menguap saat terlalu berat. Tetesan air akan jatuh karena gravitasi."
+                    },
+                    {
+                        text: "Tito dan teman-teman jatuh ke bumi sebagai hujan",
+                        correct: true,
+                        feedback: "Benar! Awan tidak kuat lagi menahan kami. Aku dan teman-teman jatuh sebagai tetesan hujan. Wheee, ini menyenangkan!",
+                        explanation: "Ketika tetesan air di awan menjadi terlalu besar dan berat, gravitasi menarik mereka jatuh ke bumi sebagai hujan. Ini disebut presipitasi!",
+                        points: 20
+                    },
+                    {
+                        text: "Awan menjadi lebih tinggi ke angkasa",
+                        correct: false,
+                        feedback: "Tidak mungkin! Awan yang terlalu berat tidak bisa naik lebih tinggi. Gravitasi akan menariknya turun.",
+                        explanation: "Gravitasi adalah gaya yang menarik benda ke bawah. Awan yang berat akan turun, bukan naik."
+                    }
+                ],
+                concept: "Presipitasi (Hujan)",
+                conceptExplanation: "Presipitasi adalah proses jatuhnya air dari awan ke permukaan bumi dalam bentuk hujan, salju, atau es. Ini terjadi ketika tetesan air di awan menjadi terlalu berat!"
+            },
+            {
+                part: 4,
+                title: "Tiba di Bumi",
+                emoji: "🌱",
+                narrative: `Aku mendarat di tanah yang subur! Di sekitarku ada banyak tumbuhan yang terlihat kehausan. Akar-akar pohon mangga besar ada di dekatku, dan tanahnya terasa kering.\n\nAku harus memutuskan: apakah aku akan membantu tumbuhan ini, atau langsung mencari jalan ke sungai?`,
+                question: "Tito ingin membantu ekosistem. Pilihan mana yang terbaik?",
+                choices: [
+                    {
+                        text: "Langsung mengalir ke sungai tanpa membantu tumbuhan",
+                        correct: false,
+                        feedback: "Aku terburu-buru ke sungai, tapi aku merasa sedih melihat tumbuhan yang masih kehausan di belakangku.",
+                        explanation: "Air hujan sangat penting untuk tumbuhan. Tanpa air, tumbuhan tidak bisa melakukan fotosintesis dan tumbuh dengan baik."
+                    },
+                    {
+                        text: "Meresap ke dalam tanah dan diserap oleh akar pohon mangga",
+                        correct: true,
+                        feedback: "Pilihan yang bijak! Aku meresap ke dalam tanah dan diserap akar pohon. 'Terima kasih, Tito!' kata pohon mangga. Aku membantu pohon tumbuh sehat!",
+                        explanation: "Air yang meresap ke tanah diserap oleh akar tumbuhan untuk fotosintesis dan pertumbuhan. Setelah itu, sebagian air akan dilepaskan kembali ke atmosfer melalui transpirasi, atau mengalir ke sungai melalui tanah.",
+                        points: 20
+                    },
+                    {
+                        text: "Tetap di permukaan tanah sampai menguap lagi",
+                        correct: false,
+                        feedback: "Aku menunggu di permukaan, tapi sebagian besar teman-temanku sudah pergi. Lebih baik aku ikut membantu!",
+                        explanation: "Air yang hanya berada di permukaan akan cepat menguap tanpa memberi manfaat maksimal untuk ekosistem."
+                    }
+                ],
+                concept: "Infiltrasi dan Transpirasi",
+                conceptExplanation: "Infiltrasi adalah proses air meresap ke dalam tanah. Air ini diserap tumbuhan dan sebagian dilepaskan kembali ke udara melalui daun (transpirasi). Ini adalah bagian penting dari daur air!"
+            },
+            {
+                part: 5,
+                title: "Kembali ke Laut",
+                emoji: "🏞️",
+                narrative: `Setelah membantu pohon mangga, aku mengalir perlahan melalui tanah. Aku bertemu dengan aliran air bawah tanah yang membawaku ke sungai kecil.\n\nSungai ini mengalir turun dari pegunungan, melewati hutan, dan akhirnya... aku melihat laut di kejauhan! Perjalananku hampir selesai, tapi ini bukan akhir. Ini adalah awal dari petualangan baru!`,
+                question: "Apa yang akan terjadi pada Tito setelah kembali ke laut?",
+                choices: [
+                    {
+                        text: "Tito akan tetap di laut selamanya dan tidak pernah menguap lagi",
+                        correct: false,
+                        feedback: "Tidak mungkin! Matahari akan terus bersinar dan daur air tidak pernah berhenti.",
+                        explanation: "Daur air adalah siklus yang terus berulang. Air di laut akan terus menguap dan memulai perjalanan baru."
+                    },
+                    {
+                        text: "Tito akan memulai daur air dari awal lagi: menguap, jadi awan, jadi hujan, dan kembali lagi",
+                        correct: true,
+                        feedback: "Tepat sekali! Aku akan istirahat sebentar di laut, lalu besok ketika matahari terbit, aku siap untuk petualangan baru! Daur air tidak pernah berhenti! ♻️",
+                        explanation: "Daur air adalah siklus yang terus berulang tanpa henti. Air yang sama bisa mengalami perjalanan ini berkali-kali, memberi kehidupan bagi seluruh Bumi!",
+                        points: 20
+                    },
+                    {
+                        text: "Tito berubah menjadi es di dasar laut",
+                        correct: false,
+                        feedback: "Tidak begitu! Suhu di laut tidak cukup dingin untuk membekukan air, kecuali di kutub. Lagipula, daur air terus berlanjut.",
+                        explanation: "Air laut di sebagian besar wilayah tidak membeku. Dan yang terpenting, daur air adalah proses berkelanjutan yang tidak berhenti."
+                    }
+                ],
+                concept: "Koleksi dan Daur Ulang",
+                conceptExplanation: "Air kembali terkumpul di laut, sungai, dan danau. Dari sini, daur air dimulai lagi! Air yang sama terus berputar dalam siklus yang memberi kehidupan bagi seluruh planet. Itulah keajaiban daur air! 🌍💧"
+            }
+        ];
+
+        // Achievement definitions
+        const achievementData = {
+            first_click: {
+                icon: '👆',
+                title: 'Penjelajah Pertama',
+                description: 'Klik peta interaktif pertama kali',
+                points: 10
+            },
+            evaporation_expert: {
+                icon: '🌡️',
+                title: 'Ahli Penguapan',
+                description: 'Coba semua suhu di simulasi penguapan',
+                points: 20
+            },
+            cloud_master: {
+                icon: '☁️',
+                title: 'Master Awan',
+                description: 'Kumpulkan 15 uap air untuk membuat awan besar',
+                points: 20
+            },
+            rain_maker: {
+                icon: '🌧️',
+                title: 'Pembuat Hujan',
+                description: 'Berhasil menurunkan hujan virtual',
+                points: 20
+            },
+            perfect_order: {
+                icon: '🎯',
+                title: 'Penyusun Sempurna',
+                description: 'Susun urutan daur air dengan benar',
+                points: 30
+            },
+            quiz_champion: {
+                icon: '🏆',
+                title: 'Juara Kuis',
+                description: 'Jawab semua pertanyaan kuis dengan benar',
+                points: 50
+            },
+            explorer: {
+                icon: '🗺️',
+                title: 'Penjelajah Ulung',
+                description: 'Klik semua hotspot di peta interaktif',
+                points: 30
+            },
+            water_scientist: {
+                icon: '🔬',
+                title: 'Ilmuwan Air',
+                description: 'Selesaikan semua eksperimen',
+                points: 100
+            },
+            real_life_explorer: {
+                icon: '🏠',
+                title: 'Penemu Kehidupan Nyata',
+                description: 'Pelajari semua contoh daur air di kehidupan sehari-hari',
+                points: 40
+            },
+            reader: {
+                icon: '📚',
+                title: 'Pembaca Ulung',
+                description: 'Selesaikan membaca cerita dan jawab semua pertanyaan',
+                points: 30
+            },
+            reflective_thinker: {
+                icon: '🤔',
+                title: 'Pemikir Reflektif',
+                description: 'Lengkapi semua pertanyaan refleksi',
+                points: 50
+            },
+            story_master: {
+                icon: '🎭',
+                title: 'Master Cerita',
+                description: 'Selesaikan petualangan Tito dengan sempurna',
+                points: 100
+            },
+            wise_decision_maker: {
+                icon: '🧠',
+                title: 'Pembuat Keputusan Bijak',
+                description: 'Buat pilihan yang benar di semua tahap cerita',
+                points: 75
+            }
+        };
+
+        // Gamification functions
+        function addPoints(points, reason) {
+            totalPoints += points;
+            updatePointsDisplay();
+            showPointsNotification(points, reason);
+            updateLevel();
+        }
+
+        function updatePointsDisplay() {
+            const pointsDisplay = document.getElementById('points-display');
+            if (pointsDisplay) {
+                pointsDisplay.textContent = totalPoints;
+            }
+        }
+
+        function unlockAchievement(achievementKey) {
+            if (!achievements[achievementKey]) {
+                achievements[achievementKey] = true;
+                const achievement = achievementData[achievementKey];
+                addPoints(achievement.points, achievement.title);
+                updateAchievementsButton();
+                renderAchievements();
+
+                // Check for Water Scientist achievement
+                checkWaterScientist();
+            }
+        }
+
+        function checkWaterScientist() {
+            const experimentAchievements = ['evaporation_expert', 'cloud_master', 'rain_maker', 'perfect_order'];
+            const allCompleted = experimentAchievements.every(key => achievements[key]);
+            if (allCompleted && !achievements.water_scientist) {
+                setTimeout(() => {
+                    unlockAchievement('water_scientist');
+                }, 1000);
+            }
+        }
+
+        function showPointsNotification(points, reason) {
+            const notification = document.getElementById('points-notification');
+            const notificationText = document.getElementById('notification-text');
+            const notificationReason = document.getElementById('notification-reason');
+
+            notificationText.textContent = `+${points} Poin!`;
+            notificationReason.textContent = reason;
+
+            notification.style.transform = 'translateX(0)';
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+            }, 3000);
+        }
+
+        function updateLevel() {
+            const levelDisplay = document.getElementById('level-display');
+            const levelTitle = document.getElementById('level-title');
+
+            let level = 1;
+            let title = 'Pemula';
+
+            if (totalPoints >= 300) {
+                level = 5;
+                title = 'Ahli Air';
+            } else if (totalPoints >= 200) {
+                level = 4;
+                title = 'Penjelajah Ulung';
+            } else if (totalPoints >= 100) {
+                level = 3;
+                title = 'Peneliti Muda';
+            } else if (totalPoints >= 50) {
+                level = 2;
+                title = 'Murid Rajin';
+            }
+
+            levelDisplay.textContent = level;
+            levelTitle.textContent = title;
+        }
+
+        function updateAchievementsButton() {
+            const unlockedCount = Object.values(achievements).filter(v => v).length;
+            const totalCount = Object.keys(achievements).length;
+            const btn = document.getElementById('show-achievements-btn');
+            btn.textContent = `Lihat Lencana (${unlockedCount}/${totalCount})`;
+        }
+
+        function renderAchievements() {
+            const grid = document.getElementById('achievements-grid');
+            grid.innerHTML = '';
+
+            Object.keys(achievementData).forEach(key => {
+                const achievement = achievementData[key];
+                const isUnlocked = achievements[key];
+
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-4 text-center transition-all flex-shrink-0 w-48 ${isUnlocked
+                    ? 'bg-gradient-to-br from-yellow-100 to-orange-100 border-2 border-yellow-400 transform hover:scale-105'
+                    : 'bg-gray-100 opacity-50 grayscale'
+                    }`;
+                card.style.scrollSnapAlign = 'start';
+
+                card.innerHTML = `
+                    <div class="text-5xl mb-2 ${isUnlocked ? '' : 'opacity-30'}">${achievement.icon}</div>
+                    <h3 class="font-bold text-sm mb-1 ${isUnlocked ? 'text-gray-800' : 'text-gray-500'}">${achievement.title}</h3>
+                    <p class="text-xs ${isUnlocked ? 'text-gray-600' : 'text-gray-400'} mb-2">${achievement.description}</p>
+                    <div class="inline-block bg-white px-3 py-1 rounded-full">
+                        <span class="text-xs font-bold ${isUnlocked ? 'text-yellow-600' : 'text-gray-400'}">
+                            ${isUnlocked ? '✓' : '🔒'} ${achievement.points} poin
+                        </span>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function setupAchievementsModal() {
+            const showBtn = document.getElementById('show-achievements-btn');
+            const closeBtn = document.getElementById('close-achievements-btn');
+            const modal = document.getElementById('achievements-modal');
+
+            showBtn.addEventListener('click', () => {
+                renderAchievements();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+
+            closeBtn.addEventListener('click', () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            });
+        }
+
+        // Popup data for interactive map
+        const popupData = {
+            sun: {
+                icon: '☀️',
+                title: 'Matahari - Sumber Energi',
+                color: '#fbbf24',
+                description: 'Matahari adalah bintang yang memberikan panas dan cahaya ke Bumi. Panas matahari sangat penting dalam daur air!',
+                facts: [
+                    '☀️ Matahari memanaskan permukaan air laut, sungai, dan danau',
+                    '💨 Panas ini membuat air berubah menjadi uap air (gas)',
+                    '⬆️ Uap air naik ke atas karena lebih ringan dari udara',
+                    '🌡️ Proses ini disebut EVAPORASI atau PENGUAPAN'
+                ]
+            },
+            cloud: {
+                icon: '☁️',
+                title: 'Awan - Kumpulan Uap Air',
+                color: '#60a5fa',
+                description: 'Awan adalah kumpulan tetesan air kecil atau kristal es yang mengapung di langit. Awan terbentuk dari uap air yang mendingin!',
+                facts: [
+                    '❄️ Uap air naik ke langit yang lebih dingin',
+                    '💧 Udara dingin membuat uap air berubah jadi tetesan air',
+                    '☁️ Jutaan tetesan air berkumpul membentuk AWAN',
+                    '🌈 Proses ini disebut KONDENSASI atau PENGEMBUNAN'
+                ]
+            },
+            rain: {
+                icon: '🌧️',
+                title: 'Hujan - Air Kembali ke Bumi',
+                color: '#8b5cf6',
+                description: 'Hujan adalah air yang jatuh dari awan ke permukaan bumi. Hujan sangat penting untuk kehidupan!',
+                facts: [
+                    '💧 Tetesan air di awan semakin banyak dan berat',
+                    '⬇️ Awan tidak bisa menahan air lagi, air jatuh ke bumi',
+                    '🌧️ Ini yang kita sebut HUJAN!',
+                    '❄️ Di tempat dingin, hujan bisa jadi SALJU atau ES',
+                    '🌱 Proses ini disebut PRESIPITASI'
+                ]
+            },
+            ground: {
+                icon: '🏔️',
+                title: 'Tanah & Tumbuhan - Penyimpan Air',
+                color: '#10b981',
+                description: 'Tanah dan tumbuhan membantu menyimpan dan menyerap air hujan yang turun dari langit!',
+                facts: [
+                    '🌳 Air hujan diserap oleh akar tumbuhan',
+                    '🌱 Tumbuhan menggunakan air untuk tumbuh',
+                    '💧 Sebagian air meresap ke dalam tanah',
+                    '🏞️ Air di tanah mengalir ke sungai dan danau',
+                    '♻️ Proses ini terus berulang tanpa henti!'
+                ]
+            },
+            ocean: {
+                icon: '🌊',
+                title: 'Laut & Sungai - Rumah Air',
+                color: '#3b82f6',
+                description: 'Laut, sungai, dan danau adalah tempat berkumpulnya air di Bumi. 70% permukaan Bumi adalah air!',
+                facts: [
+                    '🌊 Air hujan mengalir ke sungai menuju laut',
+                    '💧 Laut menyimpan hampir 97% air di Bumi',
+                    '🔄 Dari laut, air akan menguap lagi ke udara',
+                    '♾️ DAUR AIR dimulai dari awal lagi!',
+                    '🐟 Air laut adalah rumah bagi jutaan makhluk hidup'
+                ]
+            }
+        };
+
+        function showPopup(hotspotType) {
+            const data = popupData[hotspotType];
+            if (!data) return;
+
+            const popupContent = document.getElementById('popup-content');
+            popupContent.innerHTML = `
+                <div class="text-center mb-6">
+                    <div class="text-7xl mb-4 inline-block animate-bounce">${data.icon}</div>
+                    <h3 class="text-3xl font-bold mb-2" style="color: ${data.color};">${data.title}</h3>
+                    <p class="text-gray-600 text-lg">${data.description}</p>
+                </div>
+                <div class="space-y-3">
+                    ${data.facts.map(fact => `
+                        <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 border-l-4" style="border-color: ${data.color};">
+                            <p class="text-gray-700">${fact}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            const overlay = document.getElementById('popup-overlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function closePopup() {
+            const overlay = document.getElementById('popup-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        function setupInteractiveMap() {
+            const hotspots = document.querySelectorAll('[data-hotspot]');
+            const clickedHotspots = new Set();
+
+            hotspots.forEach(hotspot => {
+                hotspot.addEventListener('click', function () {
+                    const type = this.dataset.hotspot;
+                    showPopup(type);
+
+                    // Track first click achievement
+                    if (!achievements.first_click) {
+                        unlockAchievement('first_click');
+                    }
+
+                    // Track explorer achievement
+                    clickedHotspots.add(type);
+                    if (clickedHotspots.size >= 5 && !achievements.explorer) {
+                        unlockAchievement('explorer');
+                    }
+                });
+            });
+
+            document.getElementById('close-popup').addEventListener('click', closePopup);
+
+            document.getElementById('popup-overlay').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    closePopup();
+                }
+            });
+        }
+
+        async function onConfigChange(config) {
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = 'system-ui, -apple-system, sans-serif';
+            const baseSize = config.font_size || defaultConfig.font_size;
+
+            const appDiv = document.getElementById('app');
+            appDiv.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, ${config.secondary_action_color || defaultConfig.secondary_action_color} 100%)`;
+
+            document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+            document.getElementById('main-title').style.fontFamily = `${customFont}, ${baseFontStack}`;
+            document.getElementById('main-title').style.fontSize = `${baseSize * 2.5}px`;
+
+            document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+            document.getElementById('subtitle').style.fontFamily = `${customFont}, ${baseFontStack}`;
+            document.getElementById('subtitle').style.fontSize = `${baseSize * 1.25}px`;
+
+            document.getElementById('intro-text').textContent = config.intro_text || defaultConfig.intro_text;
+            document.getElementById('intro-text').style.fontFamily = `${customFont}, ${baseFontStack}`;
+            document.getElementById('intro-text').style.fontSize = `${baseSize * 1.125}px`;
+            document.getElementById('intro-text').style.color = config.text_color || defaultConfig.text_color;
+
+            document.getElementById('quiz-title').textContent = config.quiz_title || defaultConfig.quiz_title;
+            document.getElementById('quiz-title').style.fontFamily = `${customFont}, ${baseFontStack}`;
+            document.getElementById('quiz-title').style.fontSize = `${baseSize * 1.875}px`;
+
+            const allText = document.querySelectorAll('p, h1, h2, h3, button, div');
+            allText.forEach(el => {
+                if (!el.id || !['main-title', 'subtitle', 'intro-text', 'quiz-title'].includes(el.id)) {
+                    el.style.fontFamily = `${customFont}, ${baseFontStack}`;
+                }
+            });
+        }
+
+        function setupQuiz() {
+            const quizOptions = document.querySelectorAll('.quiz-option');
+
+            quizOptions.forEach(option => {
+                option.addEventListener('click', function () {
+                    const questionNum = this.dataset.question;
+
+                    if (answeredQuestions.has(questionNum)) {
+                        return;
+                    }
+
+                    answeredQuestions.add(questionNum);
+
+                    const isCorrect = this.dataset.correct === 'true';
+                    const questionDiv = this.closest('.quiz-question');
+                    const allOptions = questionDiv.querySelectorAll('.quiz-option');
+                    const feedback = questionDiv.querySelector('.feedback');
+
+                    allOptions.forEach(opt => {
+                        opt.style.pointerEvents = 'none';
+                        opt.style.opacity = '0.6';
+                    });
+
+                    if (isCorrect) {
+                        this.classList.add('correct-answer');
+                        this.style.opacity = '1';
+                        feedback.className = 'feedback mt-3 bg-green-100 border-2 border-green-400 rounded-xl p-4';
+                        feedback.innerHTML = '<span class="text-2xl">✅</span> <span class="font-bold text-green-700">Benar! Hebat sekali!</span>';
+                        correctAnswers++;
+                    } else {
+                        this.classList.add('wrong-answer');
+                        this.style.opacity = '1';
+                        const correctOption = Array.from(allOptions).find(opt => opt.dataset.correct === 'true');
+                        if (correctOption) {
+                            correctOption.classList.add('correct-answer');
+                            correctOption.style.opacity = '1';
+                        }
+                        feedback.className = 'feedback mt-3 bg-red-100 border-2 border-red-400 rounded-xl p-4';
+                        feedback.innerHTML = '<span class="text-2xl">❌</span> <span class="font-bold text-red-700">Belum tepat. Coba perhatikan jawaban yang benar!</span>';
+                    }
+
+                    feedback.classList.remove('hidden');
+
+                    if (answeredQuestions.size === totalQuestions) {
+                        setTimeout(() => {
+                            showResult();
+
+                            // Check for perfect quiz achievement
+                            if (correctAnswers === totalQuestions && !achievements.quiz_champion) {
+                                setTimeout(() => {
+                                    unlockAchievement('quiz_champion');
+                                }, 1500);
+                            }
+                        }, 1000);
+                    }
+                });
+            });
+
+            const retryBtn = document.getElementById('retry-btn');
+            retryBtn.addEventListener('click', function () {
+                answeredQuestions.clear();
+                correctAnswers = 0;
+
+                document.querySelectorAll('.quiz-option').forEach(opt => {
+                    opt.classList.remove('correct-answer', 'wrong-answer');
+                    opt.style.pointerEvents = 'auto';
+                    opt.style.opacity = '1';
+                });
+
+                document.querySelectorAll('.feedback').forEach(feedback => {
+                    feedback.classList.add('hidden');
+                });
+
+                document.getElementById('quiz-result').classList.add('hidden');
+            });
+        }
+
+        function showResult() {
+            const resultDiv = document.getElementById('quiz-result');
+            const scoreDisplay = document.getElementById('score-display');
+
+            scoreDisplay.textContent = `${correctAnswers} / ${totalQuestions}`;
+
+            resultDiv.classList.remove('hidden');
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Experiments Setup
+        function setupExperiments() {
+            setupEvaporationExperiment();
+            setupCloudFormation();
+            setupRainMaker();
+            setupCardSorting();
+        }
+
+        // Experiment 1: Evaporation Simulator
+        function setupEvaporationExperiment() {
+            let currentWaterLevel = 100;
+            let evaporationRate = 0;
+            let intervalId = null;
+            const triedTemps = new Set();
+
+            const waterLevelDiv = document.getElementById('water-level');
+            const waterPercentage = document.getElementById('water-percentage');
+            const sunIcon = document.getElementById('sun-icon');
+            const tempValue = document.getElementById('temp-value');
+            const resultDiv = document.getElementById('evap-result');
+            const vaporContainer = document.getElementById('vapor-particles');
+
+            function setTemperature(temp, rate, icon, message, tempKey) {
+                if (intervalId) clearInterval(intervalId);
+
+                currentWaterLevel = 100;
+                evaporationRate = rate;
+                tempValue.textContent = temp;
+                sunIcon.textContent = icon;
+                vaporContainer.innerHTML = '';
+
+                waterLevelDiv.style.height = '60%';
+                waterPercentage.textContent = '100';
+
+                resultDiv.classList.remove('hidden');
+                resultDiv.querySelector('p').textContent = message;
+
+                // Track achievement
+                triedTemps.add(tempKey);
+                if (triedTemps.size >= 3 && !achievements.evaporation_expert) {
+                    setTimeout(() => {
+                        unlockAchievement('evaporation_expert');
+                    }, 1000);
+                }
+
+                if (rate > 0) {
+                    intervalId = setInterval(() => {
+                        if (currentWaterLevel > 0) {
+                            currentWaterLevel -= rate;
+                            if (currentWaterLevel < 0) currentWaterLevel = 0;
+
+                            const heightPercent = (currentWaterLevel / 100) * 60;
+                            waterLevelDiv.style.height = heightPercent + '%';
+                            waterPercentage.textContent = Math.round(currentWaterLevel);
+
+                            // Add vapor particles
+                            if (Math.random() > 0.7) {
+                                createVaporParticle();
+                            }
+
+                            if (currentWaterLevel === 0) {
+                                clearInterval(intervalId);
+                                resultDiv.querySelector('p').textContent = '💨 Semua air sudah menguap! Uap air naik ke langit membentuk awan.';
+                            }
+                        }
+                    }, 100);
+                }
+            }
+
+            function createVaporParticle() {
+                const particle = document.createElement('div');
+                particle.textContent = '💨';
+                particle.style.position = 'absolute';
+                particle.style.bottom = '10%';
+                particle.style.left = Math.random() * 80 + 10 + '%';
+                particle.style.fontSize = '20px';
+                particle.style.opacity = '0.7';
+                particle.style.transition = 'all 2s ease-out';
+
+                vaporContainer.appendChild(particle);
+
+                setTimeout(() => {
+                    particle.style.bottom = '90%';
+                    particle.style.opacity = '0';
+                }, 50);
+
+                setTimeout(() => {
+                    particle.remove();
+                }, 2000);
+            }
+
+            document.getElementById('temp-low').addEventListener('click', () => {
+                setTemperature(15, 0.2, '🌤️', '❄️ Suhu rendah: Penguapan sangat lambat. Air butuh waktu lama untuk menguap.', 'low');
+            });
+
+            document.getElementById('temp-medium').addEventListener('click', () => {
+                setTemperature(25, 0.5, '☀️', '☀️ Suhu sedang: Penguapan berlangsung normal. Air perlahan berubah jadi uap.', 'medium');
+            });
+
+            document.getElementById('temp-high').addEventListener('click', () => {
+                setTemperature(40, 1.2, '🔥', '🔥 Suhu tinggi: Penguapan sangat cepat! Matahari panas membuat air cepat menguap.', 'high');
+            });
+        }
+
+        // Experiment 2: Cloud Formation
+        function setupCloudFormation() {
+            let vaporCount = 0;
+            const cloudContainer = document.getElementById('cloud-container');
+            const vaporCountSpan = document.getElementById('vapor-count');
+            const resultDiv = document.getElementById('cloud-result');
+
+            document.getElementById('collect-vapor-btn').addEventListener('click', () => {
+                vaporCount++;
+                vaporCountSpan.textContent = vaporCount;
+
+                const cloudSize = Math.min(vaporCount * 10, 100);
+                cloudContainer.innerHTML = '';
+
+                if (vaporCount <= 3) {
+                    cloudContainer.innerHTML = '<div class="text-3xl opacity-50">💨</div>';
+                    resultDiv.classList.add('hidden');
+                } else if (vaporCount <= 7) {
+                    cloudContainer.innerHTML = '<div class="text-5xl opacity-70">☁️</div>';
+                    resultDiv.classList.remove('hidden');
+                    resultDiv.querySelector('p').textContent = '☁️ Uap mulai berkumpul! Terus kumpulkan untuk membuat awan lebih besar.';
+                } else if (vaporCount <= 12) {
+                    cloudContainer.innerHTML = '<div class="text-7xl">☁️☁️</div>';
+                    resultDiv.querySelector('p').textContent = '⛅ Awan semakin besar! Tetesan air mulai banyak di dalam awan.';
+                } else {
+                    cloudContainer.innerHTML = '<div class="text-8xl">☁️☁️☁️</div>';
+                    resultDiv.querySelector('p').textContent = '🌧️ Awan sudah sangat penuh! Awan ini siap menurunkan hujan ke bumi!';
+                }
+
+                // Check achievement
+                if (vaporCount >= 15 && !achievements.cloud_master) {
+                    unlockAchievement('cloud_master');
+                }
+            });
+        }
+
+        // Experiment 3: Rain Maker
+        function setupRainMaker() {
+            let cloudFillLevel = 0;
+            let rainInterval = null;
+            let rainCollected = 0;
+
+            const fillBar = document.getElementById('cloud-fill-bar');
+            const fillPercentage = document.getElementById('cloud-fill-percentage');
+            const rainCloud = document.getElementById('rain-cloud');
+            const rainDropsContainer = document.getElementById('rain-drops-container');
+            const rainCollectedSpan = document.getElementById('rain-collected');
+
+            document.getElementById('fill-cloud-btn').addEventListener('click', () => {
+                if (cloudFillLevel < 100) {
+                    cloudFillLevel += 20;
+                    if (cloudFillLevel > 100) cloudFillLevel = 100;
+
+                    fillBar.style.width = cloudFillLevel + '%';
+                    fillPercentage.textContent = cloudFillLevel;
+
+                    // Change cloud appearance
+                    if (cloudFillLevel >= 100) {
+                        rainCloud.textContent = '⛈️';
+                        startRaining();
+                    } else if (cloudFillLevel >= 60) {
+                        rainCloud.textContent = '🌧️';
+                    } else if (cloudFillLevel >= 30) {
+                        rainCloud.textContent = '⛅';
+                    }
+                }
+            });
+
+            document.getElementById('reset-rain-btn').addEventListener('click', () => {
+                cloudFillLevel = 0;
+                rainCollected = 0;
+                fillBar.style.width = '0%';
+                fillPercentage.textContent = '0';
+                rainCloud.textContent = '☁️';
+                rainDropsContainer.innerHTML = '';
+                rainCollectedSpan.textContent = '0';
+                if (rainInterval) {
+                    clearInterval(rainInterval);
+                    rainInterval = null;
+                }
+            });
+
+            function startRaining() {
+                if (rainInterval) return;
+
+                // Unlock achievement when rain starts
+                if (!achievements.rain_maker) {
+                    setTimeout(() => {
+                        unlockAchievement('rain_maker');
+                    }, 1000);
+                }
+
+                rainInterval = setInterval(() => {
+                    createRainDrop();
+                    rainCollected += 5;
+                    rainCollectedSpan.textContent = rainCollected;
+
+                    if (rainCollected >= 200) {
+                        clearInterval(rainInterval);
+                        rainInterval = null;
+                    }
+                }, 200);
+            }
+
+            function createRainDrop() {
+                const drop = document.createElement('div');
+                drop.textContent = '💧';
+                drop.style.position = 'absolute';
+                drop.style.top = '15%';
+                drop.style.left = Math.random() * 70 + 15 + '%';
+                drop.style.fontSize = '24px';
+                drop.style.transition = 'all 1.5s linear';
+                drop.style.pointerEvents = 'none';
+
+                rainDropsContainer.appendChild(drop);
+
+                setTimeout(() => {
+                    drop.style.top = '85%';
+                    drop.style.opacity = '0';
+                }, 50);
+
+                setTimeout(() => {
+                    drop.remove();
+                }, 1500);
+            }
+        }
+
+        // Experiment 4: Card Sorting Activity
+        function setupCardSorting() {
+            const cardsContainer = document.getElementById('cards-container');
+            const resultDiv = document.getElementById('order-result');
+            let draggedElement = null;
+
+            const cards = cardsContainer.querySelectorAll('.card-draggable');
+
+            cards.forEach(card => {
+                card.addEventListener('dragstart', (e) => {
+                    draggedElement = card;
+                    card.style.opacity = '0.5';
+                });
+
+                card.addEventListener('dragend', () => {
+                    card.style.opacity = '1';
+                });
+
+                card.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                });
+
+                card.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    if (draggedElement !== card) {
+                        const allCards = [...cardsContainer.children];
+                        const draggedIndex = allCards.indexOf(draggedElement);
+                        const targetIndex = allCards.indexOf(card);
+
+                        if (draggedIndex < targetIndex) {
+                            card.parentNode.insertBefore(draggedElement, card.nextSibling);
+                        } else {
+                            card.parentNode.insertBefore(draggedElement, card);
+                        }
+                    }
+                });
+            });
+
+            document.getElementById('shuffle-cards-btn').addEventListener('click', () => {
+                const cardsArray = Array.from(cardsContainer.children);
+                for (let i = cardsArray.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    cardsContainer.appendChild(cardsArray[j]);
+                }
+                resultDiv.classList.add('hidden');
+            });
+
+            document.getElementById('check-order-btn').addEventListener('click', () => {
+                const currentOrder = Array.from(cardsContainer.children).map(card =>
+                    parseInt(card.dataset.order)
+                );
+
+                const isCorrect = currentOrder.every((order, index) => order === index + 1);
+
+                resultDiv.classList.remove('hidden');
+
+                if (isCorrect) {
+                    resultDiv.style.borderColor = '#22c55e';
+                    resultDiv.querySelector('p').innerHTML = '🎉 <span style="color: #22c55e;">BENAR SEKALI!</span> Kamu berhasil menyusun urutan daur air dengan sempurna!';
+
+                    // Unlock achievement
+                    if (!achievements.perfect_order) {
+                        setTimeout(() => {
+                            unlockAchievement('perfect_order');
+                        }, 500);
+                    }
+                } else {
+                    resultDiv.style.borderColor = '#ef4444';
+                    resultDiv.querySelector('p').innerHTML = '❌ <span style="color: #ef4444;">Belum tepat!</span> Coba lagi ya. Urutan yang benar: Penguapan → Pembentukan Awan → Hujan → Pengumpulan';
+                }
+            });
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig: defaultConfig,
+                onConfigChange: onConfigChange,
+                mapToCapabilities: (config) => ({
+                    recolorables: [
+                        {
+                            get: () => config.background_color || defaultConfig.background_color,
+                            set: (value) => {
+                                window.elementSdk.config.background_color = value;
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.surface_color || defaultConfig.surface_color,
+                            set: (value) => {
+                                window.elementSdk.config.surface_color = value;
+                                window.elementSdk.setConfig({ surface_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.text_color || defaultConfig.text_color,
+                            set: (value) => {
+                                window.elementSdk.config.text_color = value;
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                            set: (value) => {
+                                window.elementSdk.config.primary_action_color = value;
+                                window.elementSdk.setConfig({ primary_action_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                            set: (value) => {
+                                window.elementSdk.config.secondary_action_color = value;
+                                window.elementSdk.setConfig({ secondary_action_color: value });
+                            }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: {
+                        get: () => config.font_family || defaultConfig.font_family,
+                        set: (value) => {
+                            window.elementSdk.config.font_family = value;
+                            window.elementSdk.setConfig({ font_family: value });
+                        }
+                    },
+                    fontSizeable: {
+                        get: () => config.font_size || defaultConfig.font_size,
+                        set: (value) => {
+                            window.elementSdk.config.font_size = value;
+                            window.elementSdk.setConfig({ font_size: value });
+                        }
+                    }
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["main_title", config.main_title || defaultConfig.main_title],
+                    ["subtitle", config.subtitle || defaultConfig.subtitle],
+                    ["intro_text", config.intro_text || defaultConfig.intro_text],
+                    ["quiz_title", config.quiz_title || defaultConfig.quiz_title]
+                ])
+            });
+        }
+
+        // Real-life scenarios data
+        const scenarioData = {
+            laundry: {
+                icon: '👕',
+                title: 'Menjemur Pakaian',
+                color: '#f59e0b',
+                intro: 'Pernahkah kamu melihat ibu menjemur pakaian basah di bawah sinar matahari? Mari kita lihat bagaimana daur air bekerja di sini!',
+                steps: [
+                    {
+                        emoji: '💧',
+                        title: 'Air di Pakaian',
+                        description: 'Pakaian yang baru dicuci masih penuh dengan air. Air ini terperangkap di serat kain.'
+                    },
+                    {
+                        emoji: '☀️',
+                        title: 'Matahari Memanaskan',
+                        description: 'Sinar matahari memberikan energi panas ke pakaian yang basah.'
+                    },
+                    {
+                        emoji: '💨',
+                        title: 'Air Menguap',
+                        description: 'Panas dari matahari membuat air berubah menjadi uap air (EVAPORASI). Uap ini naik ke udara.'
+                    },
+                    {
+                        emoji: '👔',
+                        title: 'Pakaian Kering',
+                        description: 'Setelah semua air menguap, pakaian menjadi kering dan siap dipakai!'
+                    }
+                ],
+                conclusion: 'Jadi, saat pakaian kering, sebenarnya air tidak hilang - air berubah jadi uap dan bergabung dengan daur air di atmosfer! ♻️'
+            },
+            glass: {
+                icon: '🥤',
+                title: 'Gelas Berkeringat',
+                color: '#3b82f6',
+                intro: 'Pernah lihat gelas berisi es yang tiba-tiba basah di luar? Itu bukan gelas yang bocor lho!',
+                steps: [
+                    {
+                        emoji: '🧊',
+                        title: 'Gelas Dingin',
+                        description: 'Gelas berisi es teh atau minuman dingin membuat permukaan luar gelas menjadi sangat dingin.'
+                    },
+                    {
+                        emoji: '💨',
+                        title: 'Uap Air di Udara',
+                        description: 'Udara di sekitar kita selalu mengandung uap air yang tidak terlihat.'
+                    },
+                    {
+                        emoji: '❄️',
+                        title: 'Uap Menjadi Air',
+                        description: 'Ketika uap air yang hangat menyentuh gelas yang dingin, uap berubah jadi tetesan air (KONDENSASI).'
+                    },
+                    {
+                        emoji: '💧',
+                        title: 'Tetesan Air Terbentuk',
+                        description: 'Tetesan air ini menempel di luar gelas, membuat gelas terlihat "berkeringat".'
+                    }
+                ],
+                conclusion: 'Ini adalah proses kondensasi yang sama dengan pembentukan awan di langit! ☁️'
+            },
+            mirror: {
+                icon: '🪞',
+                title: 'Cermin Berembun',
+                color: '#8b5cf6',
+                intro: 'Setelah mandi air panas, cermin kamar mandi sering jadi buram. Kenapa ya?',
+                steps: [
+                    {
+                        emoji: '🚿',
+                        title: 'Air Panas',
+                        description: 'Air panas dari shower berubah menjadi uap air yang memenuhi kamar mandi.'
+                    },
+                    {
+                        emoji: '💨',
+                        title: 'Uap Mengepul',
+                        description: 'Uap air panas ini tersebar ke seluruh ruangan, termasuk ke arah cermin.'
+                    },
+                    {
+                        emoji: '🪞',
+                        title: 'Cermin Dingin',
+                        description: 'Permukaan cermin lebih dingin daripada uap air panas.'
+                    },
+                    {
+                        emoji: '💧',
+                        title: 'Embun Terbentuk',
+                        description: 'Uap air yang hangat menempel di cermin dingin dan berubah jadi tetesan air kecil (KONDENSASI). Ini membuat cermin buram!'
+                    }
+                ],
+                conclusion: 'Kamu bisa menghapusnya dengan tangan, dan embun akan hilang karena menguap lagi! 🔄'
+            },
+            puddle: {
+                icon: '🌊',
+                title: 'Genangan Menghilang',
+                color: '#10b981',
+                intro: 'Setelah hujan berhenti, genangan air di jalan perlahan hilang. Kemana perginya air itu?',
+                steps: [
+                    {
+                        emoji: '🌧️',
+                        title: 'Hujan Turun',
+                        description: 'Air hujan turun dari awan dan terkumpul di permukaan tanah membentuk genangan.'
+                    },
+                    {
+                        emoji: '🌤️',
+                        title: 'Cuaca Cerah',
+                        description: 'Setelah hujan berhenti, matahari muncul kembali dan menyinari genangan air.'
+                    },
+                    {
+                        emoji: '☀️',
+                        title: 'Matahari Memanaskan',
+                        description: 'Panas matahari memberikan energi untuk mengubah air menjadi uap (EVAPORASI).'
+                    },
+                    {
+                        emoji: '🏞️',
+                        title: 'Air Meresap',
+                        description: 'Sebagian air juga meresap ke dalam tanah dan diserap oleh akar tumbuhan.'
+                    }
+                ],
+                conclusion: 'Air yang menguap akan kembali membentuk awan, dan air yang meresap akan kembali ke sungai. Daur air terus berlanjut! 🔄'
+            }
+        };
+
+        function setupRealLifeScenarios() {
+            const scenarioCards = document.querySelectorAll('.scenario-card');
+            const scenarioModal = document.getElementById('scenario-modal');
+            const scenarioContent = document.getElementById('scenario-content');
+            const closeScenarioBtn = document.getElementById('close-scenario-btn');
+            const viewedScenarios = new Set();
+
+            scenarioCards.forEach(card => {
+                card.addEventListener('click', function () {
+                    const scenarioType = this.dataset.scenario;
+                    const data = scenarioData[scenarioType];
+
+                    if (!data) return;
+
+                    // Track viewed scenarios
+                    viewedScenarios.add(scenarioType);
+                    if (viewedScenarios.size >= 4 && !achievements.real_life_explorer) {
+                        setTimeout(() => {
+                            unlockAchievement('real_life_explorer');
+                        }, 1000);
+                    }
+
+                    // Build content
+                    scenarioContent.innerHTML = `
+                        <div class="text-center mb-6">
+                            <div class="text-7xl mb-4 inline-block animate-bounce">${data.icon}</div>
+                            <h3 class="text-3xl font-bold mb-3" style="color: ${data.color};">${data.title}</h3>
+                            <p class="text-lg text-gray-600 leading-relaxed">${data.intro}</p>
+                        </div>
+                        
+                        <div class="space-y-4 mb-6">
+                            ${data.steps.map((step, index) => `
+                                <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-6 border-l-4" style="border-color: ${data.color}; animation: fadeInUp 0.5s ease-out ${index * 0.1}s backwards;">
+                                    <div class="flex items-start gap-4">
+                                        <div class="text-5xl flex-shrink-0">${step.emoji}</div>
+                                        <div>
+                                            <h4 class="text-xl font-bold mb-2" style="color: ${data.color};">
+                                                Langkah ${index + 1}: ${step.title}
+                                            </h4>
+                                            <p class="text-gray-700 leading-relaxed">${step.description}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="bg-gradient-to-r from-green-100 to-teal-100 rounded-2xl p-6 border-4 border-green-400">
+                            <div class="flex items-start gap-4">
+                                <div class="text-4xl">💡</div>
+                                <div>
+                                    <h4 class="text-xl font-bold mb-2 text-green-700">Kesimpulan</h4>
+                                    <p class="text-gray-700 text-lg leading-relaxed">${data.conclusion}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    scenarioModal.classList.remove('hidden');
+                    scenarioModal.classList.add('flex');
+                });
+            });
+
+            closeScenarioBtn.addEventListener('click', () => {
+                scenarioModal.classList.add('hidden');
+                scenarioModal.classList.remove('flex');
+            });
+
+            scenarioModal.addEventListener('click', (e) => {
+                if (e.target === scenarioModal) {
+                    scenarioModal.classList.add('hidden');
+                    scenarioModal.classList.remove('flex');
+                }
+            });
+        }
+
+        function setupHomeChallenge() {
+            const challengeItems = document.querySelectorAll('.challenge-item');
+            const challengeResult = document.getElementById('challenge-result');
+            const checkedItems = new Set();
+
+            challengeItems.forEach(item => {
+                item.addEventListener('click', function () {
+                    const itemKey = this.dataset.item;
+
+                    if (!checkedItems.has(itemKey)) {
+                        checkedItems.add(itemKey);
+                        const checkMark = this.querySelector('.check-mark');
+                        checkMark.classList.remove('hidden');
+                        this.style.borderColor = '#22c55e';
+                        this.style.backgroundColor = '#f0fdf4';
+
+                        // Check if all items are checked
+                        if (checkedItems.size >= 4) {
+                            setTimeout(() => {
+                                challengeResult.classList.remove('hidden');
+                                challengeResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                addPoints(25, 'Menyelesaikan tantangan rumah!');
+                            }, 500);
+                        }
+                    }
+                });
+            });
+        }
+
+        function setupReadingComprehension() {
+            const readingOptions = document.querySelectorAll('.reading-option');
+            let readingAnswered = new Set();
+            let readingCorrect = 0;
+            const totalReadingQuestions = 3;
+
+            readingOptions.forEach(option => {
+                option.addEventListener('click', function () {
+                    const questionNum = this.dataset.readingQ;
+
+                    if (readingAnswered.has(questionNum)) {
+                        return;
+                    }
+
+                    readingAnswered.add(questionNum);
+
+                    const isCorrect = this.dataset.readingCorrect === 'true';
+                    const questionDiv = this.closest('.reading-question');
+                    const allOptions = questionDiv.querySelectorAll('.reading-option');
+                    const feedback = questionDiv.querySelector('.reading-feedback');
+
+                    allOptions.forEach(opt => {
+                        opt.style.pointerEvents = 'none';
+                        opt.style.opacity = '0.6';
+                    });
+
+                    if (isCorrect) {
+                        this.classList.add('correct-answer');
+                        this.style.opacity = '1';
+                        feedback.className = 'reading-feedback mt-2 bg-green-100 border-2 border-green-400 rounded-lg p-3';
+                        feedback.innerHTML = '<span class="text-xl">✅</span> <span class="font-bold text-green-700">Benar!</span>';
+                        readingCorrect++;
+                    } else {
+                        this.classList.add('wrong-answer');
+                        this.style.opacity = '1';
+                        const correctOption = Array.from(allOptions).find(opt => opt.dataset.readingCorrect === 'true');
+                        if (correctOption) {
+                            correctOption.classList.add('correct-answer');
+                            correctOption.style.opacity = '1';
+                        }
+                        feedback.className = 'reading-feedback mt-2 bg-red-100 border-2 border-red-400 rounded-lg p-3';
+                        feedback.innerHTML = '<span class="text-xl">❌</span> <span class="font-bold text-red-700">Belum tepat.</span>';
+                    }
+
+                    feedback.classList.remove('hidden');
+
+                    if (readingAnswered.size === totalReadingQuestions) {
+                        setTimeout(() => {
+                            const resultDiv = document.getElementById('reading-result');
+                            const scoreDisplay = document.getElementById('reading-score-display');
+
+                            scoreDisplay.textContent = `${readingCorrect} / ${totalReadingQuestions}`;
+                            resultDiv.classList.remove('hidden');
+                            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                            if (readingCorrect === totalReadingQuestions && !achievements.reader) {
+                                setTimeout(() => {
+                                    unlockAchievement('reader');
+                                }, 1000);
+                            } else if (readingCorrect >= 2) {
+                                addPoints(15, 'Menyelesaikan bacaan!');
+                            }
+                        }, 1000);
+                    }
+                });
+            });
+        }
+
+        function setupDrawingCanvas() {
+            const canvas = document.getElementById('drawing-canvas');
+            const ctx = canvas.getContext('2d');
+            let isDrawing = false;
+            let currentColor = '#000000';
+
+            // Set canvas size properly
+            const resizeCanvas = () => {
+                const rect = canvas.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            };
+
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            canvas.addEventListener('mousedown', (e) => {
+                isDrawing = true;
+                const rect = canvas.getBoundingClientRect();
+                ctx.beginPath();
+                ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (!isDrawing) return;
+                const rect = canvas.getBoundingClientRect();
+                ctx.strokeStyle = currentColor;
+                ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+                ctx.stroke();
+            });
+
+            canvas.addEventListener('mouseup', () => {
+                isDrawing = false;
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                isDrawing = false;
+            });
+
+            // Touch support
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                isDrawing = true;
+                const rect = canvas.getBoundingClientRect();
+                const touch = e.touches[0];
+                ctx.beginPath();
+                ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+            });
+
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (!isDrawing) return;
+                const rect = canvas.getBoundingClientRect();
+                const touch = e.touches[0];
+                ctx.strokeStyle = currentColor;
+                ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+                ctx.stroke();
+            });
+
+            canvas.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                isDrawing = false;
+            });
+
+            // Color buttons
+            document.getElementById('color-black').addEventListener('click', () => currentColor = '#000000');
+            document.getElementById('color-blue').addEventListener('click', () => currentColor = '#3b82f6');
+            document.getElementById('color-green').addEventListener('click', () => currentColor = '#22c55e');
+            document.getElementById('color-yellow').addEventListener('click', () => currentColor = '#fbbf24');
+            document.getElementById('color-red').addEventListener('click', () => currentColor = '#ef4444');
+            document.getElementById('color-purple').addEventListener('click', () => currentColor = '#a855f7');
+
+            document.getElementById('clear-canvas').addEventListener('click', () => {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            });
+        }
+
+        function setupReflectionJournal() {
+            const saveBtn = document.getElementById('save-reflection-btn');
+            const savedMessage = document.getElementById('reflection-saved');
+            const reflection1 = document.getElementById('reflection1');
+            const reflection2 = document.getElementById('reflection2');
+            const reflection3 = document.getElementById('reflection3');
+
+            saveBtn.addEventListener('click', () => {
+                const text1 = reflection1.value.trim();
+                const text2 = reflection2.value.trim();
+                const text3 = reflection3.value.trim();
+
+                if (text1 && text2 && text3) {
+                    savedMessage.classList.remove('hidden');
+                    savedMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                    if (!achievements.reflective_thinker) {
+                        setTimeout(() => {
+                            unlockAchievement('reflective_thinker');
+                        }, 1000);
+                    }
+                } else {
+                    // Create inline notification
+                    const notification = document.createElement('div');
+                    notification.className = 'mt-4 bg-yellow-100 border-2 border-yellow-400 rounded-xl p-4 text-center';
+                    notification.innerHTML = '<p class="font-bold text-yellow-700">⚠️ Mohon lengkapi semua pertanyaan refleksi terlebih dahulu!</p>';
+
+                    if (!saveBtn.parentElement.querySelector('.bg-yellow-100')) {
+                        saveBtn.parentElement.appendChild(notification);
+                        setTimeout(() => notification.remove(), 3000);
+                    }
+                }
+            });
+        }
+
+        setupWelcomeModal();
+        setupQuiz();
+        setupInteractiveMap();
+        setupExperiments();
+        setupAchievementsModal();
+        setupRealLifeScenarios();
+        setupHomeChallenge();
+        setupReadingComprehension();
+        setupDrawingCanvas();
+        setupReflectionJournal();
+        setupStoryBasedLearning();
+        updatePointsDisplay();
+        updateAchievementsButton();
+
+        // Story-Based Learning Functions
+        function setupStoryBasedLearning() {
+            currentStoryPart = 0;
+            storyScore = 0;
+            storyChoices = [];
+            renderStoryPart();
+
+            document.getElementById('restart-story-btn').addEventListener('click', () => {
+                currentStoryPart = 0;
+                storyScore = 0;
+                storyChoices = [];
+                document.getElementById('restart-story-btn').classList.add('hidden');
+                document.getElementById('story-result').classList.add('hidden');
+                renderStoryPart();
+            });
+        }
+
+        function renderStoryPart() {
+            if (currentStoryPart >= storyData.length) {
+                showStoryCompletion();
+                return;
+            }
+
+            const story = storyData[currentStoryPart];
+            const storyContent = document.getElementById('story-content');
+            const storyChoicesDiv = document.getElementById('story-choices');
+            const progressBar = document.getElementById('story-progress-bar');
+            const progressText = document.getElementById('story-progress-text');
+
+            // Update progress
+            const progressPercent = ((currentStoryPart + 1) / storyData.length) * 100;
+            progressBar.style.width = progressPercent + '%';
+            progressText.textContent = `Bagian ${currentStoryPart + 1} dari ${storyData.length}`;
+
+            // Render story content
+            storyContent.innerHTML = `
+                <div class="text-center mb-6">
+                    <div class="text-7xl mb-4 animate-bounce">${story.emoji}</div>
+                    <h4 class="text-3xl font-bold mb-3" style="color: #667eea;">${story.title}</h4>
+                </div>
+                
+                <div class="prose max-w-none mb-6">
+                    <p class="text-lg text-gray-700 leading-relaxed whitespace-pre-line">${story.narrative}</p>
+                </div>
+                
+                <div class="bg-gradient-to-r from-purple-100 to-pink-100 rounded-xl p-6 border-l-4 border-purple-500">
+                    <p class="text-xl font-bold text-gray-800 mb-2">🤔 ${story.question}</p>
+                </div>
+                
+                <div class="mt-4 bg-blue-50 rounded-xl p-4 border-2 border-blue-300">
+                    <p class="font-bold text-blue-800 mb-2">💡 Konsep: ${story.concept}</p>
+                    <p class="text-gray-700 text-sm">${story.conceptExplanation}</p>
+                </div>
+            `;
+
+            // Render choices
+            storyChoicesDiv.innerHTML = '';
+            story.choices.forEach((choice, index) => {
+                const choiceBtn = document.createElement('button');
+                choiceBtn.className = 'story-choice-btn w-full bg-gradient-to-r from-blue-100 to-purple-100 hover:from-blue-200 hover:to-purple-200 border-3 border-blue-300 rounded-xl p-5 text-left transition-all transform hover:scale-102 hover:shadow-lg';
+                choiceBtn.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl font-bold text-purple-600">${String.fromCharCode(65 + index)}.</span>
+                        <span class="text-gray-800 font-semibold text-lg">${choice.text}</span>
+                    </div>
+                `;
+
+                choiceBtn.addEventListener('click', () => handleStoryChoice(choice, story, choiceBtn));
+                storyChoicesDiv.appendChild(choiceBtn);
+            });
+        }
+
+        function handleStoryChoice(choice, story, buttonElement) {
+            // Disable all choice buttons
+            const allButtons = document.querySelectorAll('.story-choice-btn');
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.6';
+                btn.style.cursor = 'not-allowed';
+            });
+
+            // Highlight selected button
+            buttonElement.style.opacity = '1';
+
+            if (choice.correct) {
+                buttonElement.style.borderColor = '#22c55e';
+                buttonElement.style.backgroundColor = '#d1fae5';
+                storyScore += choice.points;
+                storyChoices.push({ part: currentStoryPart + 1, correct: true });
+            } else {
+                buttonElement.style.borderColor = '#ef4444';
+                buttonElement.style.backgroundColor = '#fee2e2';
+                storyChoices.push({ part: currentStoryPart + 1, correct: false });
+            }
+
+            // Show feedback
+            showStoryFeedback(choice, story);
+        }
+
+        function showStoryFeedback(choice, story) {
+            const storyContent = document.getElementById('story-content');
+
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = `mt-6 rounded-2xl p-6 border-4 ${choice.correct ? 'bg-green-50 border-green-400' : 'bg-red-50 border-red-400'}`;
+            feedbackDiv.style.animation = 'fadeInUp 0.5s ease-out';
+
+            feedbackDiv.innerHTML = `
+                <div class="flex items-start gap-4 mb-4">
+                    <div class="text-5xl">${choice.correct ? '✅' : '❌'}</div>
+                    <div>
+                        <h5 class="text-2xl font-bold mb-2 ${choice.correct ? 'text-green-700' : 'text-red-700'}">
+                            ${choice.correct ? 'Pilihan Tepat!' : 'Belum Tepat'}
+                        </h5>
+                        <p class="text-lg text-gray-700 leading-relaxed">${choice.feedback}</p>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-4 border-l-4 ${choice.correct ? 'border-green-500' : 'border-orange-500'}">
+                    <p class="font-bold text-gray-800 mb-2">📚 Penjelasan:</p>
+                    <p class="text-gray-700">${choice.explanation}</p>
+                </div>
+                
+                ${choice.correct ? `
+                    <div class="mt-4 text-center">
+                        <div class="inline-block bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-6 py-3 rounded-full font-bold text-lg">
+                            ⭐ +${choice.points} Poin!
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+
+            storyContent.appendChild(feedbackDiv);
+
+            // Add continue button
+            const continueBtn = document.createElement('button');
+            continueBtn.className = 'mt-6 w-full bg-gradient-to-r from-green-400 to-blue-400 text-white px-8 py-4 rounded-full text-xl font-bold hover:from-green-500 hover:to-blue-500 transition-all transform hover:scale-105 shadow-lg';
+            continueBtn.innerHTML = '➡️ Lanjut ke Bagian Berikutnya';
+            continueBtn.addEventListener('click', () => {
+                currentStoryPart++;
+
+                if (choice.correct) {
+                    addPoints(choice.points, `Bagian ${currentStoryPart} selesai!`);
+                }
+
+                renderStoryPart();
+                document.getElementById('story-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            storyContent.appendChild(continueBtn);
+        }
+
+        function showStoryCompletion() {
+            const storyContent = document.getElementById('story-content');
+            const storyChoicesDiv = document.getElementById('story-choices');
+            const correctChoices = storyChoices.filter(c => c.correct).length;
+            const totalParts = storyData.length;
+            const percentage = Math.round((correctChoices / totalParts) * 100);
+
+            storyChoicesDiv.innerHTML = '';
+
+            let performanceMessage = '';
+            let performanceEmoji = '';
+            let performanceColor = '';
+
+            if (percentage === 100) {
+                performanceMessage = 'SEMPURNA! Kamu adalah ahli daur air sejati!';
+                performanceEmoji = '🏆';
+                performanceColor = '#fbbf24';
+
+                // Unlock achievements
+                if (!achievements.story_master) {
+                    setTimeout(() => unlockAchievement('story_master'), 1000);
+                }
+                if (!achievements.wise_decision_maker) {
+                    setTimeout(() => unlockAchievement('wise_decision_maker'), 1500);
+                }
+            } else if (percentage >= 80) {
+                performanceMessage = 'Luar Biasa! Kamu memahami daur air dengan sangat baik!';
+                performanceEmoji = '🌟';
+                performanceColor = '#22c55e';
+
+                if (!achievements.story_master) {
+                    setTimeout(() => unlockAchievement('story_master'), 1000);
+                }
+            } else if (percentage >= 60) {
+                performanceMessage = 'Bagus! Kamu sudah memahami konsep dasar daur air!';
+                performanceEmoji = '👍';
+                performanceColor = '#3b82f6';
+            } else {
+                performanceMessage = 'Terus belajar! Coba lagi untuk memahami lebih dalam!';
+                performanceEmoji = '💪';
+                performanceColor = '#8b5cf6';
+            }
+
+            storyContent.innerHTML = `
+                <div class="text-center">
+                    <div class="text-8xl mb-6 animate-bounce">${performanceEmoji}</div>
+                    <h4 class="text-4xl font-bold mb-4" style="color: ${performanceColor};">Petualangan Selesai!</h4>
+                    <p class="text-2xl font-bold text-gray-700 mb-6">${performanceMessage}</p>
+                    
+                    <div class="bg-gradient-to-r from-blue-100 to-purple-100 rounded-2xl p-8 mb-6">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="bg-white rounded-xl p-6 shadow-lg">
+                                <div class="text-5xl mb-3">✅</div>
+                                <p class="text-gray-600 mb-2">Jawaban Benar</p>
+                                <p class="text-4xl font-bold" style="color: #22c55e;">${correctChoices}/${totalParts}</p>
+                            </div>
+                            <div class="bg-white rounded-xl p-6 shadow-lg">
+                                <div class="text-5xl mb-3">⭐</div>
+                                <p class="text-gray-600 mb-2">Total Poin Cerita</p>
+                                <p class="text-4xl font-bold" style="color: #fbbf24;">${storyScore}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 bg-white rounded-xl p-6">
+                            <p class="text-gray-600 mb-2">Persentase Pemahaman</p>
+                            <div class="relative">
+                                <div class="bg-gray-200 rounded-full h-8 overflow-hidden">
+                                    <div class="bg-gradient-to-r from-green-400 to-blue-400 h-full flex items-center justify-center transition-all duration-1000" style="width: ${percentage}%;">
+                                        <span class="text-white font-bold">${percentage}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-6 border-4 border-purple-300">
+                        <h5 class="text-2xl font-bold text-purple-700 mb-4">🎓 Apa yang Kamu Pelajari:</h5>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                            <div class="bg-white rounded-lg p-4">
+                                <p class="font-bold text-yellow-600">☀️ Evaporasi</p>
+                                <p class="text-sm text-gray-600">Air menguap karena panas matahari</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4">
+                                <p class="font-bold text-blue-600">☁️ Kondensasi</p>
+                                <p class="text-sm text-gray-600">Uap air jadi awan di udara dingin</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4">
+                                <p class="font-bold text-purple-600">🌧️ Presipitasi</p>
+                                <p class="text-sm text-gray-600">Awan jadi hujan yang turun ke bumi</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4">
+                                <p class="font-bold text-green-600">🌊 Koleksi</p>
+                                <p class="text-sm text-gray-600">Air kembali ke laut dan sungai</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 bg-gradient-to-r from-blue-400 to-purple-500 rounded-2xl p-6 text-white">
+                        <p class="text-xl font-bold mb-2">📌 Ingat!</p>
+                        <p class="text-lg">Daur air adalah siklus tanpa henti yang memberi kehidupan bagi seluruh Bumi. Air yang kamu minum hari ini mungkin pernah menjadi awan kemarin, atau bagian dari laut jutaan tahun lalu! ♻️🌍</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('restart-story-btn').classList.remove('hidden');
+        }
+
+        setupReadingComprehension();
+        setupDrawingCanvas();
+        setupReflectionJournal();
+        setupStoryBasedLearning();
+        updatePointsDisplay();
+        updateAchievementsButton();
+    </script>
+    <script>
+        // Dynamic scroll background: switches simple SVGs based on scroll position
+        function setupScrollBackground() {
+            const bg = document.getElementById('scroll-bg');
+            if (!bg) return;
+
+            const svgs = [
+                `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'>
+                    <defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='#a8d8ff'/><stop offset='1' stop-color='#ffffff'/></linearGradient></defs>
+                    <rect width='1200' height='800' fill='url(#g)' />
+                    <g fill='#ffffff' opacity='0.9'>
+                        <ellipse cx='220' cy='150' rx='140' ry='60'/>
+                        <ellipse cx='420' cy='120' rx='180' ry='70'/>
+                        <ellipse cx='760' cy='170' rx='160' ry='65'/>
+                    </g>
+                </svg>`,
+                `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'>
+                    <rect width='1200' height='800' fill='#e8f9f5' />
+                    <g transform='translate(40,420)' opacity='0.14' fill='#083'>
+                        <rect x='0' y='60' width='1120' height='120' rx='10' />
+                        <path d='M60 100 L120 20 L180 100 Z' />
+                        <path d='M140 100 L200 10 L260 100 Z' />
+                        <path d='M220 100 L280 30 L340 100 Z' />
+                    </g>
+                </svg>`,
+                `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'>
+                    <rect width='1200' height='800' fill='#f0f7ff' />
+                    <g fill='#cfe8ff' opacity='0.12'>
+                        <path d='M0 600 C150 520 300 700 450 600 C600 520 750 700 900 600 C1050 520 1200 700 1350 60 L1350 800 L0 800 Z' />
+                    </g>
+                </svg>`
+            ];
+
+            function setBg(index) {
+                index = Math.max(0, Math.min(svgs.length - 1, index));
+                const svg = svgs[index];
+                const uri = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+                bg.style.backgroundImage = `url("${uri}")`;
+            }
+
+            setBg(0);
+
+            let last = 0;
+            window.addEventListener('scroll', () => {
+                const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight || 1);
+                const idx = Math.floor(pct * svgs.length);
+                if (idx !== last) { setBg(idx); last = idx; }
+                bg.style.opacity = (0.08 + Math.min(0.24, pct * 0.4)).toString();
+            }, { passive: true });
+        }
+
+        // Initialize when DOM ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', setupScrollBackground);
+        } else {
+            setupScrollBackground();
+        }
+    </script>
+    <script>(function () { function c() { var b = a.contentDocument || a.contentWindow.document; if (b) { var d = b.createElement('script'); d.innerHTML = "window.__CF$cv$params={r:'9ade46faf13c52ea',t:'MTc2NTcyMTM0OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);"; b.getElementsByTagName('head')[0].appendChild(d) } } if (document.body) { var a = document.createElement('iframe'); a.height = 1; a.width = 1; a.style.position = 'absolute'; a.style.top = 0; a.style.left = 0; a.style.border = 'none'; a.style.visibility = 'hidden'; document.body.appendChild(a); if ('loading' !== document.readyState) c(); else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c); else { var e = document.onreadystatechange || function () { }; document.onreadystatechange = function (b) { e(b); 'loading' !== document.readyState && (document.onreadystatechange = e, c()) } } } })();</script>
+</body>
+
+</html>
